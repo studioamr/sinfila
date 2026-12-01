@@ -112,7 +112,7 @@
         if (nSin > 0) out.push({
           tipo: 'extra', precio: op.precio * nSin,
           titulo: (nSin === 1 ? SX.titulo1 : SX.tituloN).replace('{n}', nSin),
-          texto: `${SX.texto} ${dinero(op.precio)} por pieza.`, foto: null,
+          texto: `${SX.texto} ${dinero(op.precio)} por pieza.`, foto: SX.foto || null,
         });
       }
 

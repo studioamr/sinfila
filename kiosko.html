@@ -6,7 +6,7 @@
 <title>Kioskito</title>
 <link href="fuentes/jakarta.css" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<script src="clientes/demo/config.js"></script>
+<script src="js/cliente.js"></script>
 <script src="js/menu-local.js"></script>
 <script src="js/motor.js"></script>
 <style>
@@ -33,24 +33,27 @@ svg{display:block}
 #portada .velo{position:absolute;inset:0;background:
   radial-gradient(120% 70% at 85% 10%,rgba(255,255,255,.16),transparent 60%),
   linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.35) 100%)}
-#portada.confoto .velo{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.8) 75%)}
+#portada.confoto .velo{background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 52%,rgba(0,0,0,.42) 100%)}
 #portada .arriba{position:relative;padding:6cqw 6cqw 0;display:flex;justify-content:space-between;align-items:center}
 .marca{display:flex;align-items:center;gap:2.4cqw;font-weight:800;font-size:4.4cqw;letter-spacing:.02em}
 .marca b{background:#fff;color:var(--acento);border-radius:2cqw;min-width:9cqw;height:9cqw;padding:0 1.6cqw;display:grid;place-items:center;font-size:4.2cqw;letter-spacing:0}
 .marca b:empty{display:none}
 .idioma{font-size:2.8cqw;font-weight:600;opacity:.85;display:flex;gap:1.6cqw;align-items:center}
 .idioma svg{width:3.6cqw;height:3.6cqw}
-#portada .abajo{position:relative;margin-top:auto;padding:0 6cqw 6cqw}
-#portada h1{font-size:15cqw;line-height:.95;letter-spacing:-.045em;font-weight:800}
-#portada .sub{font-size:3.8cqw;opacity:.88;margin:4cqw 0 7cqw;font-weight:500;max-width:70cqw}
+#portada .abajo{position:relative;margin-top:auto;padding:0 6cqw 4cqw}
+#portada.confoto h1{text-shadow:0 .4cqw 4cqw rgba(0,0,0,.28)}
+#portada h1{font-size:12.5cqw;line-height:.95;letter-spacing:-.045em;font-weight:800}
+#portada .sub{font-size:3.6cqw;opacity:.92;margin:2.6cqw 0 5cqw;font-weight:500;max-width:70cqw}
 .donde{display:grid;grid-template-columns:1fr 1fr;gap:3.2cqw}
-.donde button{background:#fff;color:var(--tinta);border-radius:4.4cqw;padding:6cqw 5cqw 5.4cqw;text-align:left;display:flex;flex-direction:column;gap:6cqw;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.donde button{background:#fff;color:var(--tinta);border-radius:4.4cqw;padding:5cqw 4.6cqw 4.6cqw;text-align:left;display:flex;flex-direction:column;gap:4cqw;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .donde .ic{width:13cqw;height:13cqw;border-radius:50%;background:var(--acento-suave);color:var(--acento);display:grid;place-items:center}
 .donde .ic svg{width:7cqw;height:7cqw}
 .donde strong{display:block;font-size:5.4cqw;font-weight:800;letter-spacing:-.025em;line-height:1.05}
 .donde small{display:block;font-size:2.8cqw;color:var(--suave);margin-top:1.2cqw;font-weight:500}
 .pagos-ok{display:flex;justify-content:center;align-items:center;gap:2.4cqw;margin-top:5cqw;font-size:2.7cqw;font-weight:600;opacity:.85}
 .pagos-ok svg{width:4.4cqw;height:4.4cqw}
+.firma{position:relative;text-align:center;font-size:2.2cqw;font-weight:600;opacity:.55;padding:0 0 3.4cqw;letter-spacing:.02em}
+#turno .firma{position:absolute;left:0;right:0;bottom:0}
 .toca{display:flex;justify-content:center;margin-top:3cqw;font-size:2.6cqw;opacity:.6;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 
 /* ============ MENÚ ============ */
@@ -72,7 +75,7 @@ svg{display:block}
 .lista .tit span{font-size:2.7cqw;color:var(--suave);font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
 .prod{background:var(--tarjeta);border-radius:3.6cqw;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:var(--sombra);position:relative}
-.prod .ft{aspect-ratio:4/3;background:var(--acento-suave) center/cover;display:grid;place-items:center;color:color-mix(in srgb,var(--acento) 55%,#fff)}
+.prod .ft{aspect-ratio:1/1;background:var(--acento-suave) center/cover;display:grid;place-items:center;color:color-mix(in srgb,var(--acento) 55%,#fff)}
 .prod .ft svg{width:13cqw;height:13cqw}
 .prod .tx{padding:2.8cqw 3cqw 3cqw;display:flex;flex-direction:column;gap:.9cqw;flex:1}
 .prod .nm{font-weight:800;font-size:3.35cqw;line-height:1.15;letter-spacing:-.015em}
@@ -264,8 +267,8 @@ svg{display:block}
       <div class="idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="hora"></span></div>
     </div>
     <div class="abajo">
-      <h1>Ordena aquí,<br>sin fila.</h1>
-      <p class="sub">Elige, paga y recoge con tu número. Así de fácil.</p>
+      <h1>Ordena aquí,<br>sin fila</h1>
+      <p class="sub">Elige, paga y recoge con tu número.</p>
       <div class="donde">
         <button data-donde="aqui">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg></span>
@@ -282,6 +285,7 @@ svg{display:block}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Efectivo
       </div>
     </div>
+    <div class="firma">Kioskito · by NORTHPOINT Robotics</div>
   </section>
 
   <!-- 1 · MENÚ -->
@@ -362,6 +366,7 @@ svg{display:block}
       <p id="turnoTexto">Te llamamos cuando esté listo.</p>
       <button class="listo" id="otro">Listo <span id="cuenta" style="opacity:.6;margin-left:1.6cqw"></span></button>
     </div>
+    <div class="firma">Kioskito · by NORTHPOINT Robotics</div>
   </section>
 
   <!-- hoja de producto -->

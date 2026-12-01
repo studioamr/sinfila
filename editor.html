@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kioskito · Editor de menú</title>
 <link href="fuentes/jakarta.css" rel="stylesheet">
-<script src="clientes/demo/config.js"></script>
+<script src="js/cliente.js"></script>
 <script>window.KIOSKITO_EJEMPLO = JSON.parse(JSON.stringify(window.KIOSKITO_CLIENTE));</script>
 <script src="js/menu-local.js"></script>
 <style>
@@ -63,14 +63,14 @@ a.btn{text-decoration:none;color:inherit}
 </head>
 <body>
 <div id="candado"><div class="c">
-  <div class="sello" style="justify-content:center"><span class="d">KIOSKITO</span></div>
+  <div class="sello" style="justify-content:center"><span class="d" data-nombre></span></div>
   <h2 class="d">Editor de menú</h2><p>Escribe el PIN del personal</p>
   <input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus>
 </div></div>
 
 <div class="w">
   <header>
-    <div class="sello"><span class="d">KIOSKITO</span></div>
+    <div class="sello"><div><span class="d" data-nombre></span><small style="display:block;font-size:11px;letter-spacing:.12em;color:var(--suave);text-transform:uppercase;font-weight:600">Kioskito · by NORTHPOINT Robotics</small></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn" href="kiosko.html?noimprimir">Ver kiosco</a><a class="btn" href="panel.html">Panel</a></div>
   </header>
   <h1 class="d">Menú del restaurante</h1>
@@ -137,6 +137,7 @@ a.btn{text-decoration:none;color:inherit}
 <script>
 (() => {
 'use strict';
+document.querySelectorAll('[data-nombre]').forEach(e => e.textContent = window.KIOSKITO_CLIENTE.nombre);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let C = JSON.parse(JSON.stringify(window.KIOSKITO_CLIENTE));
 const foto = f => window.kioskitoFoto(C, f);
@@ -309,7 +310,7 @@ $('#guardar').onclick = () => {
   normalizar(); const err = validar();
   if (err.length) { $('#msg').textContent = 'No se guardó: ' + err.join(' '); return; }
   try {
-    localStorage.setItem('kioskito:config', JSON.stringify(C));
+    localStorage.setItem(window.KIOSKITO_LLAVE_MENU, JSON.stringify(C));
     sucio = false; $('#msg').textContent = 'Guardado. El kiosco ya usa este menú.'; pintarTodo();
   } catch (e) { $('#msg').textContent = 'No cupo en el equipo: usa fotos más chicas o menos fotos.'; }
 };
@@ -330,7 +331,7 @@ $('#importar').onchange = async e => {
 };
 $('#reset').onclick = () => {
   if (!confirm('¿Borrar el menú de este equipo y volver al menú de ejemplo?')) return;
-  localStorage.removeItem('kioskito:config'); C = JSON.parse(JSON.stringify(window.KIOSKITO_EJEMPLO)); pintarTodo();
+  localStorage.removeItem(window.KIOSKITO_LLAVE_MENU); C = JSON.parse(JSON.stringify(window.KIOSKITO_EJEMPLO)); pintarTodo();
   sucio = false; $('#msg').textContent = 'De vuelta al menú de ejemplo.';
 };
 addEventListener('beforeunload', e => { if (sucio) { e.preventDefault(); e.returnValue = ''; } });

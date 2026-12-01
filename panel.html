@@ -6,7 +6,7 @@
 <title>Kioskito · Panel</title>
 <link href="fuentes/jakarta.css" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<script src="clientes/demo/config.js"></script>
+<script src="js/cliente.js"></script>
 <script src="js/menu-local.js"></script>
 <script src="js/motor.js"></script>
 <style>
@@ -68,14 +68,14 @@ td.n,th.n{text-align:right}
 </head>
 <body>
 <div id="candado"><div class="c">
-  <div class="sello" style="justify-content:center"><span class="d">KIOSKITO</span></div>
+  <div class="sello" style="justify-content:center"><span class="d" data-nombre></span></div>
   <h2 class="d">Panel del dueño</h2><p>Escribe el PIN del personal</p>
   <input id="pin" type="password" inputmode="numeric" maxlength="4" autofocus>
 </div></div>
 
 <div class="w">
   <header>
-    <div class="sello"><div><span class="d">KIOSKITO</span><small id="nomCliente"></small></div></div>
+    <div class="sello"><div><span class="d" id="nomCliente"></span><small>Kioskito · by NORTHPOINT Robotics</small></div></div>
     <div class="rng" id="rng"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button><a class="btn" href="editor.html">Editar menú</a><a class="btn" href="kiosko.html">Volver al kiosco</a></div>
   </header>
 
@@ -118,12 +118,13 @@ td.n,th.n{text-align:right}
 <script>
 (() => {
 'use strict';
+document.querySelectorAll('[data-nombre]').forEach(e => e.textContent = window.KIOSKITO_CLIENTE.nombre);
 const C = window.KIOSKITO_CLIENTE, M = window.KioskitoMotor, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const dinero = M.dinero, KEY = 'kioskito:' + C.id;
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 for (const [k, v] of Object.entries(C.tema)) document.documentElement.style.setProperty('--' + k, v);
-$('#nomCliente').textContent = C.nombre;
+$('#nomCliente').textContent = C.nombre; document.title = C.nombre + ' · Panel';
 
 $('#pin').oninput = e => { if (e.target.value === C.pinPersonal) { $('#candado').remove(); pintar(); } else if (e.target.value.length === 4) e.target.value = ''; };
 
