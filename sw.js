@@ -1,10 +1,11 @@
 // Kioskito · funciona sin internet. Primero intenta la red (para recibir cambios) y si no hay, usa lo guardado.
-const CACHE = 'kioskito-v5';
+const CACHE = 'kioskito-v7';
 const BASE = ['kiosko.html', 'panel.html', 'editor.html', 'manifest.json', 'icono.svg',
   'js/motor.js', 'js/menu-local.js', 'js/cliente.js', 'clientes/demo/config.js',
   'clientes/gazpachos-boulevard/config.js', 'clientes/gazpachos-boulevard/img/portada.jpg',
   ...['gazpacho','combo','naranja','agua','mixto','mango','jicama','gazpacho-arriba'].map(n => `clientes/gazpachos-boulevard/img/${n}.jpg`),
-  'fuentes/fuentes.css', 'fuentes/jakarta.css', 'fuentes/jakarta-latin.woff2', 'fuentes/jakarta-latin-ext.woff2', 'fuentes/bebas-latin.woff2', 'fuentes/bebas-latin-ext.woff2',
+  'fuentes/estilo.css', ...['archivo','geist-mono','instrument-serif','instrument-serif-italic','inter-tight'].flatMap(f => [`fuentes/${f}-latin.woff2`, `fuentes/${f}-latin-ext.woff2`]),
+  'fuentes/jakarta.css', 'fuentes/jakarta-latin.woff2', 'fuentes/jakarta-latin-ext.woff2', 'fuentes/bebas-latin.woff2', 'fuentes/bebas-latin-ext.woff2',
   'fuentes/inter-latin.woff2', 'fuentes/inter-latin-ext.woff2'];
 
 self.addEventListener('install', e => {

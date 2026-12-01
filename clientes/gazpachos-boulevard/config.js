@@ -4,7 +4,7 @@ window.KIOSKITO_CLIENTE = {
   id: 'gazpachos-boulevard',
   nombre: 'Gazpachos Boulevard',
   marca: { corto: '', linea: 'GAZPACHOS BOULEVARD', lema: 'El gazpacho de Morelia.' },
-  tema: { fondo: '#f5f5f4', tinta: '#1c1917', acento: '#e2471b', suave: '#78716c', linea: '#e7e5e4', tarjeta: '#ffffff' },
+  tema: { fondo: '#ece8dc', tinta: '#17376f', acento: '#244a98', acento2: '#e4332a', resalta: '#efee32', suave: '#5d6f93', linea: '#c9ccd2', tarjeta: '#f6f3ea' },
   portada: 'clientes/gazpachos-boulevard/img/portada.jpg',
   img: 'clientes/gazpachos-boulevard/img/',
   pinPersonal: '1234',
