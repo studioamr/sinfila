@@ -60,6 +60,10 @@ svg{display:block}
 #portada .w1{top:5cqw}
 #portada .w2{bottom:9cqw;z-index:3}
 #portada .marco{position:absolute;left:50%;top:27cqw;width:56cqw;aspect-ratio:4/5;transform:translateX(-50%);border:.9cqw solid var(--acento2);background:center 30%/cover;z-index:2;box-shadow:0 3cqw 8cqw rgba(0,0,0,.25)}
+/* portada con foto recortada (sin fondo): el vaso queda ENTRE las palabras, sin marco */
+#portada .recorte{position:absolute;left:50%;top:13cqw;width:92cqw;height:120cqw;transform:translateX(-50%);background:center bottom/contain no-repeat;z-index:2;filter:drop-shadow(0 3cqw 4cqw rgba(0,0,0,.28))}
+#portada.conrecorte .w1{top:8cqw}
+#portada.conrecorte .w2{bottom:10cqw}
 #portada .sinfila{position:absolute;right:6cqw;bottom:50cqw;z-index:4;color:var(--resalta);font-size:9cqw;transform:rotate(-6deg)}
 #portada .toca{flex:none;display:flex;align-items:center;justify-content:center;gap:3cqw;color:var(--resalta);font-size:3.2cqw;padding:3cqw 0 1cqw;animation:late 1.6s ease-in-out infinite}
 #portada .toca::before,#portada .toca::after{content:"";width:12cqw;height:.3cqw;background:currentColor}
@@ -105,11 +109,11 @@ svg{display:block}
 .cant{position:absolute;top:2cqw;right:2cqw;background:var(--acento2);color:var(--crema);font-family:var(--display);font-stretch:62%;font-weight:900;font-size:4.4cqw;min-width:7cqw;height:7cqw;padding:0 1.6cqw;display:grid;place-items:center}
 .banner{grid-column:1/-1;display:flex;align-items:stretch;background:var(--acento2);color:var(--crema);text-align:left;position:relative}
 .banner .ft{width:44%;aspect-ratio:4/5;background:center/cover;flex:none;border-right:.6cqw solid var(--fondo)}
-.banner .tx{padding:4.4cqw;display:flex;flex-direction:column;gap:1.8cqw;flex:1}
-.banner .nm{font-size:9cqw;line-height:.88}
-.banner .ds{font-family:var(--serif);font-size:4.4cqw;line-height:1.1}
+.banner .tx{padding:4.4cqw;display:flex;flex-direction:column;gap:1.8cqw;flex:1;min-width:0}
+.banner .nm{font-size:6.2cqw;line-height:.92}
+.banner .ds{font-family:var(--serif);font-size:4cqw;line-height:1.1}
 .banner .ahorro{align-self:flex-start;background:var(--resalta);color:var(--tinta)}
-.banner .pr{margin-top:auto;font-size:11cqw}
+.banner .pr{margin-top:auto;font-size:10cqw}
 .banner .pr s{font-family:var(--mono);font-size:2.6cqw;opacity:.8;margin-left:1.4cqw;text-decoration-thickness:.3cqw}
 .ahorro{font-family:var(--mono);font-size:2.2cqw;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:1cqw 1.8cqw;background:var(--resalta);color:var(--tinta)}
 .meta{flex:none;display:flex;align-items:center;gap:2.4cqw;padding:2.4cqw 4.4cqw;border-top:.3cqw solid var(--tinta);font-family:var(--mono);font-size:2.2cqw;text-transform:uppercase;letter-spacing:.05em}
@@ -276,6 +280,7 @@ svg{display:block}
     <div class="escena">
       <div class="w1 dsp">Ordena</div>
       <div class="marco" id="portadaFoto"></div>
+      <div class="recorte" id="portadaRecorte" hidden></div>
       <div class="sinfila serif it">sin fila</div>
       <div class="w2 dsp">aquí</div>
     </div>
@@ -426,7 +431,8 @@ $$('[data-marca]').forEach(el => el.textContent = C.marca[el.dataset.marca] || C
 document.title = C.nombre;
 const foto = f => window.kioskitoFoto(C, f);
 const bg = f => f ? `background-image:${foto(f)}` : '';
-if (C.portada) $('#portadaFoto').style.backgroundImage = `url(${C.portada})`;
+if (C.portada && C.portadaRecorte) { $('#portadaFoto').style.display = 'none'; const r = $('#portadaRecorte'); r.hidden = false; r.style.backgroundImage = `url(${C.portada})`; $('#portada').classList.add('conrecorte'); }
+else if (C.portada) $('#portadaFoto').style.backgroundImage = `url(${C.portada})`;
 else { const p = C.productos.find(x => x.foto); if (p) $('#portadaFoto').setAttribute('style', bg(p.foto)); else $('#portadaFoto').style.display = 'none'; }
 const reloj0 = () => $('#hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
 reloj0(); setInterval(reloj0, 30000);
