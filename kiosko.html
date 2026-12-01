@@ -64,6 +64,11 @@ svg{display:block}
 #portada .recorte{position:absolute;left:50%;top:13cqw;width:92cqw;height:120cqw;transform:translateX(-50%);background:center bottom/contain no-repeat;z-index:2;filter:drop-shadow(0 3cqw 4cqw rgba(0,0,0,.28))}
 #portada.conrecorte .w1{top:8cqw}
 #portada.conrecorte .w2{bottom:10cqw}
+/* portada neutral (sin foto): composición solo de letras */
+#portada.neutral .escena{display:flex;flex-direction:column;justify-content:center;align-items:center}
+#portada.neutral .w1,#portada.neutral .w2{position:static;font-size:30cqw;line-height:.84}
+#portada.neutral .sinfila{position:relative;right:auto;bottom:auto;font-size:12cqw;margin:0 0 1cqw;align-self:flex-end;margin-right:8cqw}
+#portada.neutral .regla{width:64cqw;height:.5cqw;background:var(--acento2);margin:5cqw 0 0}
 #portada .sinfila{position:absolute;right:6cqw;bottom:50cqw;z-index:4;color:var(--resalta);font-size:9cqw;transform:rotate(-6deg)}
 #portada .toca{flex:none;display:flex;align-items:center;justify-content:center;gap:3cqw;color:var(--resalta);font-size:3.2cqw;padding:3cqw 0 1cqw;animation:late 1.6s ease-in-out infinite}
 #portada .toca::before,#portada .toca::after{content:"";width:12cqw;height:.3cqw;background:currentColor}
@@ -283,6 +288,7 @@ svg{display:block}
       <div class="recorte" id="portadaRecorte" hidden></div>
       <div class="sinfila serif it">sin fila</div>
       <div class="w2 dsp">aquí</div>
+      <div class="regla" hidden></div>
     </div>
     <div class="toca mono">Toca para empezar</div>
     <div class="pagos mono">Tarjeta · Sin contacto · Efectivo</div>
@@ -433,7 +439,7 @@ const foto = f => window.kioskitoFoto(C, f);
 const bg = f => f ? `background-image:${foto(f)}` : '';
 if (C.portada && C.portadaRecorte) { $('#portadaFoto').style.display = 'none'; const r = $('#portadaRecorte'); r.hidden = false; r.style.backgroundImage = `url(${C.portada})`; $('#portada').classList.add('conrecorte'); }
 else if (C.portada) $('#portadaFoto').style.backgroundImage = `url(${C.portada})`;
-else { const p = C.productos.find(x => x.foto); if (p) $('#portadaFoto').setAttribute('style', bg(p.foto)); else $('#portadaFoto').style.display = 'none'; }
+else { $('#portadaFoto').style.display = 'none'; $('#portada').classList.add('neutral'); $('#portada .regla').hidden = false; } // sin foto: solo letras
 const reloj0 = () => $('#hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
 reloj0(); setInterval(reloj0, 30000);
 
