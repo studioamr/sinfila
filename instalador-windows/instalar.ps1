@@ -1,0 +1,99 @@
+﻿# Kioskito - instalador para Windows 10/11
+# Deja este equipo como kiosco: Chrome a pantalla completa al prender, imprime sin preguntar,
+# no se apaga la pantalla y si alguien cierra el navegador se vuelve a abrir solo.
+$ErrorActionPreference = 'Stop'
+$URL_DEFAULT = 'https://studioamr.github.io/sinfila/kiosko.html'
+
+function Paso($t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Yellow }
+function Ok($t)   { Write-Host "   OK  $t" -ForegroundColor Green }
+function Ojo($t)  { Write-Host "   OJO $t" -ForegroundColor Red }
+
+$esAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $esAdmin) {
+  Start-Process powershell -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+  exit
+}
+
+Write-Host ''
+Write-Host '  KIOSKITO  -  NORTHPOINT Robotics' -ForegroundColor White
+Write-Host '  Instalador del modo kiosco' -ForegroundColor Gray
+
+Paso 'Direccion del kiosco'
+$url = Read-Host "   Enter para usar $URL_DEFAULT (o pega otra)"
+if ([string]::IsNullOrWhiteSpace($url)) { $url = $URL_DEFAULT }
+Ok $url
+
+Paso 'Buscando Google Chrome'
+$rutas = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+           "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+           "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")
+$chrome = $rutas | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $chrome) {
+  Ojo 'No encontre Chrome. Instalalo desde google.com/chrome y vuelve a correr este instalador.'
+  Read-Host 'Enter para salir'; exit 1
+}
+Ok $chrome
+
+Paso 'Creando el arranque del kiosco'
+$dir = "$env:LOCALAPPDATA\Kioskito"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Remove-Item "$dir\PAUSA" -ErrorAction SilentlyContinue
+# perfil propio de Chrome: ahi viven el menu editado y los pedidos de este kiosco
+$flags = @('--kiosk', '--kiosk-printing', "--user-data-dir=`"$dir\perfil`"", '--no-first-run',
+  '--noerrdialogs', '--disable-session-crashed-bubble', '--disable-infobars', '--disable-translate',
+  '--disable-features=Translate,TouchpadOverscrollHistoryNavigation', '--overscroll-history-navigation=0',
+  '--disable-pinch', '--password-store=basic', '--check-for-update-interval=31536000') -join ' '
+$bat = @"
+@echo off
+rem Kioskito: abre el kiosco y lo vuelve a abrir si se cierra. Para detenerlo: SALIR-DEL-KIOSCO.bat
+if /i "%~1"=="arranque" del "$dir\PAUSA" >nul 2>&1
+:otra
+if exist "$dir\PAUSA" exit /b
+start "" /wait "$chrome" $flags "$url"
+timeout /t 3 /nobreak >nul
+goto otra
+"@
+Set-Content -Path "$dir\kioskito.bat" -Value $bat -Encoding ASCII
+# lanzador invisible (sin ventana negra)
+$vbs = 'CreateObject("WScript.Shell").Run """{0}"" arranque", 0, False' -f "$dir\kioskito.bat"
+Set-Content -Path "$dir\kioskito.vbs" -Value $vbs -Encoding ASCII
+$inicio = [Environment]::GetFolderPath('Startup')
+$ws = New-Object -ComObject WScript.Shell
+$lnk = $ws.CreateShortcut("$inicio\Kioskito.lnk")
+$lnk.TargetPath = 'wscript.exe'; $lnk.Arguments = "`"$dir\kioskito.vbs`""; $lnk.WorkingDirectory = $dir
+$lnk.Save()
+Ok 'Arranca solo al iniciar sesion'
+
+Paso 'Energia: que nunca se apague la pantalla ni se duerma'
+powercfg /change monitor-timeout-ac 0 | Out-Null
+powercfg /change standby-timeout-ac 0 | Out-Null
+powercfg /change hibernate-timeout-ac 0 | Out-Null
+powercfg /hibernate off 2>$null | Out-Null
+Ok 'Pantalla y equipo siempre encendidos'
+
+Paso 'Bloqueando gestos y avisos de Windows'
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' -Name 'AllowEdgeSwipe' -Value 0 -Type DWord
+New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null
+Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name 'ToastEnabled' -Value 0 -Type DWord
+# Windows Update no reinicia mientras hay sesion abierta
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name 'NoAutoRebootWithLoggedOnUsers' -Value 1 -Type DWord
+Ok 'Sin deslizar desde las orillas, sin notificaciones, sin reinicios sorpresa'
+
+Paso 'Impresora de tickets'
+$imp = Get-CimInstance Win32_Printer | Where-Object { $_.Name -match '80|POS|Receipt|Thermal|Termica|XP-|EPSON TM|Rongta|ZKTeco|Hoin' } | Select-Object -First 1
+if ($imp) {
+  Invoke-CimMethod -InputObject $imp -MethodName SetDefaultPrinter | Out-Null
+  Ok "Predeterminada: $($imp.Name)"
+} else {
+  Ojo 'No vi la impresora termica. Conectala, instala su driver y vuelve a correr el instalador.'
+  Write-Host '      Impresoras que si veo:' -ForegroundColor Gray
+  Get-CimInstance Win32_Printer | ForEach-Object { Write-Host "      - $($_.Name)" -ForegroundColor Gray }
+}
+
+Write-Host ''
+Write-Host '  LISTO.' -ForegroundColor Green
+Write-Host '  Falta (a mano, ver LEEME.txt): inicio de sesion automatico y papel de 80 mm en la impresora.'
+$r = Read-Host '  Abrir el kiosco ahora? (s/n)'
+if ($r -match '^[sS]') { Start-Process wscript.exe -ArgumentList "`"$dir\kioskito.vbs`"" }

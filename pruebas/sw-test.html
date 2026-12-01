@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body><pre id="r">esperando</pre><script>
+(async()=>{try{const reg=await navigator.serviceWorker.register('../sw.js',{scope:'../'});
+await navigator.serviceWorker.ready; await new Promise(r=>setTimeout(r,1500));
+const ks=await caches.keys(); const c=await caches.open(ks[0]);
+document.getElementById('r').textContent='OK '+ks.join(',')+' '+(await c.keys()).map(x=>new URL(x.url).pathname).join(' ');}
+catch(e){document.getElementById('r').textContent='ERROR '+e}})();
+</script>

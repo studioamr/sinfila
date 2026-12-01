@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kioskito · Editor de menú</title>
+<link href="fuentes/fuentes.css" rel="stylesheet">
+<script src="clientes/demo/config.js"></script>
+<script>window.KIOSKITO_EJEMPLO = JSON.parse(JSON.stringify(window.KIOSKITO_CLIENTE));</script>
+<script src="js/menu-local.js"></script>
+<style>
+:root{--fondo:#f3f0ea;--tinta:#121212;--acento:#e5532b;--suave:#6b675f;--linea:#d9d4ca;--tarjeta:#fbfaf7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
+.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.95}
+button,input,select,textarea{font:inherit;color:inherit}
+.w{max-width:980px;margin:0 auto;padding:20px 16px 120px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sello{display:flex;align-items:center;gap:10px}
+.sello b{background:var(--acento);color:#fff;font-size:26px;padding:6px 10px 2px;border-radius:7px}
+.sello span{font-size:20px;letter-spacing:.14em}
+h1{font-size:44px;margin-bottom:4px}
+.lead{color:var(--suave);margin-bottom:18px;max-width:64ch}
+.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px;margin-bottom:12px}
+.card h2{font-size:26px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.g{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--suave)}
+input,select,textarea{border:1px solid var(--linea);border-radius:9px;padding:9px 10px;background:#fff;width:100%}
+input[type=color]{padding:2px;height:40px}
+input[type=checkbox]{width:auto}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta);font-weight:600}
+textarea{min-height:60px;resize:vertical}
+.btn{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn.prim{background:var(--acento);color:#fff;border-color:var(--acento)}
+.btn.neg{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn.rojo{color:var(--acento)}
+.btn.chico{padding:5px 10px;font-size:12px}
+.prod{border:1px solid var(--linea);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;display:grid;grid-template-columns:110px 1fr;gap:14px}
+.ft{width:110px;height:110px;border-radius:10px;background:#eae6dc center/cover;display:grid;place-items:center;color:var(--suave);font-size:12px;text-align:center;cursor:pointer;border:1px dashed var(--linea);position:relative;overflow:hidden}
+.ft input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sub{border-top:1px dashed var(--linea);margin-top:10px;padding-top:10px}
+.sub h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.fila{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.fila input{flex:1}
+.fila input.p{max-width:110px;flex:none}
+.acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--tinta);color:#fff;padding:12px 16px}
+.barra .in{max-width:980px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.barra .msg{flex:1;font-size:13px;color:#cfccc4;min-width:180px}
+.barra .btn{background:#222;border-color:#333;color:#fff}
+.barra .btn.prim{background:var(--acento);border-color:var(--acento)}
+.cat-t{font-size:22px;margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.nota{font-size:12px;color:var(--suave)}
+#candado{position:fixed;inset:0;background:var(--fondo);display:grid;place-items:center;z-index:9}
+#candado .c{text-align:center}
+#candado h2{font-size:40px;margin:14px 0 4px}
+#candado p{color:var(--suave);margin-bottom:18px}
+#candado input{font-size:28px;letter-spacing:.5em;text-align:center;width:200px;padding:12px}
+@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:1fr}.prod{grid-template-columns:1fr}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div id="candado"><div class="c">
+  <div class="sello" style="justify-content:center"><b class="d">NP</b><span class="d">KIOSKITO</span></div>
+  <h2 class="d">Editor de menú</h2><p>Escribe el PIN del personal</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus>
+</div></div>
+
+<div class="w">
+  <header>
+    <div class="sello"><b class="d">NP</b><span class="d">KIOSKITO</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn" href="kiosko.html?noimprimir">Ver kiosco</a><a class="btn" href="panel.html">Panel</a></div>
+  </header>
+  <h1 class="d">Menú del restaurante</h1>
+  <p class="lead">Todo lo que cambies aquí se guarda en este equipo y el kiosco lo usa al instante. Descarga el archivo cuando termines para tener respaldo.</p>
+
+  <div class="card"><h2 class="d">El restaurante</h2>
+    <div class="g g3">
+      <label>Nombre<input data-k="nombre"></label>
+      <label>Letras del sello (2–3)<input data-k="marca.corto" maxlength="3"></label>
+      <label>Texto junto al sello<input data-k="marca.linea"></label>
+      <label>Frase del ticket<input data-k="marca.lema"></label>
+      <label>PIN del personal<input data-k="pinPersonal" inputmode="numeric" maxlength="8"></label>
+      <label>Identificador (sin espacios)<input data-k="id"></label>
+    </div>
+    <div class="g g4" style="margin-top:10px">
+      <label>Color principal<input type="color" data-k="tema.acento"></label>
+      <label>Fondo<input type="color" data-k="tema.fondo"></label>
+      <label>Texto<input type="color" data-k="tema.tinta"></label>
+      <label>Tarjetas<input type="color" data-k="tema.tarjeta"></label>
+    </div>
+    <div class="sub"><h4>Foto de portada (opcional)</h4>
+      <div style="display:flex;gap:12px;align-items:center"><div class="ft" id="portada" style="width:90px;height:160px"><span>Subir foto</span><input type="file" accept="image/*" data-portada></div>
+      <button class="btn chico rojo" id="quitarPortada">Quitar</button></div>
+    </div>
+  </div>
+
+  <div class="card"><h2 class="d">Números del negocio</h2>
+    <div class="g g4">
+      <label>Ticket promedio de antes<input type="number" data-k="ticketBase" data-n></label>
+      <label>Sueldo de caja al mes<input type="number" data-k="sueldoCajero" data-n></label>
+      <label>Renta de Kioskito<input type="number" data-k="renta" data-n></label>
+      <label>Regalo a partir de ($)<input type="number" data-k="umbral.monto" data-n></label>
+    </div>
+    <div class="g g2" style="margin-top:10px">
+      <label>Producto de regalo<select data-k="umbral.regalo" id="selRegalo"></select></label>
+      <label>Texto del regalo<input data-k="umbral.texto"></label>
+    </div>
+    <p class="nota" style="margin-top:8px">El regalo debe ser algo barato de hacer: empuja al cliente a gastar un poco más para alcanzarlo.</p>
+  </div>
+
+  <div class="card"><h2 class="d">Extras <button class="btn chico" id="addExtra">Agregar extra</button></h2>
+    <p class="nota" style="margin-bottom:8px">Lo que se le puede agregar a un producto (queso, tocino, doble carne). El primero se ofrece solo antes de pagar.</p>
+    <div id="extras"></div>
+    <label style="margin-top:8px">Nota que aparece sobre los extras<input data-k="extras.extra.nota"></label>
+  </div>
+
+  <div class="card"><h2 class="d">Categorías <button class="btn chico" id="addCat">Agregar categoría</button></h2>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card"><h2 class="d">Productos</h2>
+    <div id="prods"></div>
+  </div>
+</div>
+
+<div class="barra"><div class="in">
+  <span class="msg" id="msg">Sin cambios</span>
+  <button class="btn" id="exportar">Descargar respaldo</button>
+  <label class="btn" style="display:inline-block">Cargar respaldo<input type="file" accept=".json,.js" id="importar" hidden></label>
+  <button class="btn rojo" id="reset">Volver al ejemplo</button>
+  <button class="btn prim" id="guardar">Guardar</button>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let C = JSON.parse(JSON.stringify(window.KIOSKITO_CLIENTE));
+const foto = f => window.kioskitoFoto(C, f);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+const unico = (base, usados) => { let id = slug(base), n = 2; while (usados.includes(id)) id = slug(base) + '-' + n++; return id; };
+
+$('#pin').oninput = e => { if (e.target.value === String(C.pinPersonal)) { $('#candado').remove(); } };
+
+// asegura la forma mínima que espera el kiosco
+function normalizar() {
+  C.marca = C.marca || {}; C.tema = C.tema || {}; C.umbral = C.umbral || { monto: 0, regalo: '', texto: '' };
+  C.extras = C.extras || {}; C.extras.extra = C.extras.extra || { titulo: 'Hazlo especial', nota: '', opciones: [] };
+  // todos los productos con extras usan el grupo "extra"
+  for (const p of C.productos) if (p.extras && p.extras.length) p.extras = ['extra'];
+  for (const g of Object.keys(C.extras)) if (g !== 'extra') delete C.extras[g];
+  const op = C.extras.extra.opciones[0];
+  C.sugerirExtra = op ? { grupo: 'extra', opcion: op.id, titulo1: `Agrégale ${op.nombre.toLowerCase()}`, tituloN: `Agrégale ${op.nombre.toLowerCase()} a tus {n}`, texto: 'Se lo ponemos al momento.' } : null;
+  if (!C.umbral.monto || !C.productos.find(p => p.id === C.umbral.regalo)) C.umbral = C.umbral.monto && C.productos.find(p => p.id === C.umbral.regalo) ? C.umbral : null;
+}
+
+let sucio = false;
+function marcar() { sucio = true; $('#msg').textContent = 'Cambios sin guardar'; }
+const get = (o, k) => k.split('.').reduce((a, x) => a == null ? a : a[x], o);
+const set = (o, k, v) => { const ks = k.split('.'); let a = o; ks.slice(0, -1).forEach(x => a = a[x] = a[x] || {}); a[ks.at(-1)] = v; };
+
+function pintarGeneral() {
+  if (!C.umbral) C.umbral = { monto: 0, regalo: '', texto: '' };
+  $$('[data-k]').forEach(i => { const v = get(C, i.dataset.k); i.value = v ?? ''; });
+  $('#selRegalo').innerHTML = '<option value="">Sin regalo</option>' + C.productos.map(p => `<option value="${p.id}" ${C.umbral.regalo === p.id ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('');
+  $('#portada').style.backgroundImage = C.portada ? `url(${C.portada})` : '';
+  $('#portada span').style.display = C.portada ? 'none' : '';
+}
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.dataset.k) { set(C, i.dataset.k, i.dataset.n !== undefined ? +i.value || 0 : i.value); marcar(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'selRegalo') { C.umbral.regalo = e.target.value; marcar(); } });
+
+// fotos: se reducen a 600 px para que quepan muchas en el equipo
+function leerFoto(file, max = 600) {
+  return new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', .8));
+    };
+    img.onerror = mal; img.src = url;
+  });
+}
+$('[data-portada]').onchange = async e => { if (!e.target.files[0]) return; C.portada = await leerFoto(e.target.files[0], 1080); pintarGeneral(); marcar(); };
+$('#quitarPortada').onclick = () => { C.portada = null; pintarGeneral(); marcar(); };
+
+// ---- extras
+function pintarExtras() {
+  const ops = C.extras.extra.opciones;
+  $('#extras').innerHTML = ops.length ? ops.map((o, i) => `<div class="fila">
+    <input value="${esc(o.nombre)}" data-ex="${i}" data-f="nombre" placeholder="Nombre">
+    <input class="p" type="number" value="${o.precio}" data-ex="${i}" data-f="precio" placeholder="Precio">
+    <button class="btn chico rojo" data-delex="${i}">Quitar</button></div>`).join('') : '<p class="nota">Sin extras.</p>';
+  $$('[data-ex]').forEach(i => i.oninput = () => { const o = ops[i.dataset.ex]; o[i.dataset.f] = i.dataset.f === 'precio' ? +i.value || 0 : i.value; marcar(); });
+  $$('[data-delex]').forEach(b => b.onclick = () => { ops.splice(+b.dataset.delex, 1); pintarExtras(); marcar(); });
+}
+$('#addExtra').onclick = () => { const ops = C.extras.extra.opciones; ops.push({ id: unico('extra', ops.map(o => o.id)), nombre: 'Nuevo extra', precio: 10 }); pintarExtras(); marcar(); };
+
+// ---- categorías
+function pintarCats() {
+  $('#cats').innerHTML = C.categorias.map((c, i) => `<div class="fila">
+    <input value="${esc(c.nombre)}" data-cat="${i}">
+    <button class="btn chico" data-sube="${i}" ${i ? '' : 'disabled'}>Subir</button>
+    <button class="btn chico rojo" data-delcat="${i}">Quitar</button></div>`).join('');
+  $$('[data-cat]').forEach(i => i.oninput = () => { C.categorias[i.dataset.cat].nombre = i.value; marcar(); pintarProds(); });
+  $$('[data-sube]').forEach(b => b.onclick = () => { const i = +b.dataset.sube; [C.categorias[i - 1], C.categorias[i]] = [C.categorias[i], C.categorias[i - 1]]; pintarCats(); pintarProds(); marcar(); });
+  $$('[data-delcat]').forEach(b => b.onclick = () => {
+    const c = C.categorias[+b.dataset.delcat], n = C.productos.filter(p => p.cat === c.id).length;
+    if (n && !confirm(`"${c.nombre}" tiene ${n} producto(s). ¿Quitar la categoría y sus productos?`)) return;
+    C.categorias.splice(+b.dataset.delcat, 1); C.productos = C.productos.filter(p => p.cat !== c.id); pintarTodo(); marcar();
+  });
+}
+$('#addCat').onclick = () => { C.categorias.push({ id: unico('categoria', C.categorias.map(c => c.id)), nombre: 'Nueva categoría' }); pintarCats(); pintarProds(); marcar(); };
+
+// ---- productos
+function filaProd(p) {
+  const i = C.productos.indexOf(p), otros = C.productos.filter(x => x !== p && !x.contiene);
+  const vars = p.variantes ? p.variantes.opciones : [];
+  return `<div class="prod">
+    <div class="ft" style="background-image:${foto(p.foto)}">${p.foto ? '' : '<span>Subir foto</span>'}<input type="file" accept="image/*" data-foto="${i}"></div>
+    <div>
+      <div class="g g3">
+        <label>Nombre<input value="${esc(p.nombre)}" data-p="${i}" data-f="nombre"></label>
+        <label>Precio<input type="number" value="${p.precio}" data-p="${i}" data-f="precio" data-num></label>
+        <label>Categoría<select data-p="${i}" data-f="cat">${C.categorias.map(c => `<option value="${c.id}" ${c.id === p.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
+      </div>
+      <div class="g g2" style="margin-top:8px">
+        <label>Descripción corta<input value="${esc(p.desc)}" data-p="${i}" data-f="desc"></label>
+        <label>Etiqueta (opcional: "El más pedido")<input value="${esc(p.etiqueta)}" data-p="${i}" data-f="etiqueta"></label>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+        <label class="chk"><input type="checkbox" data-chk="${i}" data-f="extras" ${p.extras && p.extras.length ? 'checked' : ''}> Lleva extras</label>
+        <label class="chk"><input type="checkbox" data-chk="${i}" data-f="upsell" ${p.upsell ? 'checked' : ''}> Ofrecer antes de pagar</label>
+        <label class="chk"><input type="checkbox" data-chk="${i}" data-f="combo" ${p.contiene ? 'checked' : ''}> Es combo</label>
+        <label class="chk"><input type="checkbox" data-chk="${i}" data-f="vars" ${p.variantes ? 'checked' : ''}> Tiene tamaños o sabores</label>
+      </div>
+      ${p.variantes ? `<div class="sub"><h4>Opciones</h4>
+        <label style="margin-bottom:6px">Pregunta<input value="${esc(p.variantes.titulo)}" data-vt="${i}"></label>
+        ${vars.map((v, j) => `<div class="fila"><input value="${esc(v.nombre)}" data-v="${i}" data-j="${j}" data-f="nombre"><input class="p" type="number" value="${v.precio}" data-v="${i}" data-j="${j}" data-f="precio"><button class="btn chico rojo" data-delv="${i}" data-j="${j}">Quitar</button></div>`).join('')}
+        <button class="btn chico" data-addv="${i}">Agregar opción</button></div>` : ''}
+      ${p.contiene ? `<div class="sub"><h4>Qué trae el combo</h4>
+        ${otros.map(o => `<div class="fila"><span style="flex:1;font-size:13px">${esc(o.nombre)}</span><input class="p" type="number" min="0" value="${p.contiene[o.id] || 0}" data-cc="${i}" data-o="${o.id}"></div>`).join('')}
+        <label style="margin-top:6px">Lo que vale todo suelto (para el "ahorras")<input type="number" value="${p.vale || ''}" data-p="${i}" data-f="vale" data-num></label></div>` : ''}
+      <div class="acc"><button class="btn chico" data-arriba="${i}">Subir</button><button class="btn chico" data-dup="${i}">Duplicar</button><button class="btn chico rojo" data-delp="${i}">Quitar</button></div>
+    </div></div>`;
+}
+function pintarProds() {
+  $('#prods').innerHTML = C.categorias.map(c => `<div class="cat-t d">${esc(c.nombre)} <button class="btn chico" data-addp="${c.id}">Agregar producto</button></div>` +
+    C.productos.filter(p => p.cat === c.id).map(filaProd).join('')).join('') || '<p class="nota">Primero agrega una categoría.</p>';
+  const P = k => C.productos[k];
+  $$('[data-p]').forEach(i => i.oninput = i.onchange = () => {
+    const p = P(i.dataset.p), v = i.dataset.num !== undefined ? +i.value || 0 : i.value;
+    if (i.dataset.f === 'etiqueta' && !v) delete p.etiqueta; else p[i.dataset.f] = v;
+    marcar(); if (i.dataset.f === 'cat') pintarProds();
+  });
+  $$('[data-chk]').forEach(i => i.onchange = () => {
+    const p = P(i.dataset.chk), on = i.checked;
+    if (i.dataset.f === 'extras') p.extras = on ? ['extra'] : undefined;
+    if (i.dataset.f === 'upsell') p.upsell = on || undefined;
+    if (i.dataset.f === 'combo') { if (on) { p.contiene = {}; p.dispara = 1; } else { delete p.contiene; delete p.vale; } }
+    if (i.dataset.f === 'vars') p.variantes = on ? { titulo: 'Elige', opciones: [{ id: 'chico', nombre: 'Chico', precio: p.precio }, { id: 'grande', nombre: 'Grande', precio: p.precio + 15 }] } : undefined;
+    marcar(); pintarProds();
+  });
+  $$('[data-vt]').forEach(i => i.oninput = () => { P(i.dataset.vt).variantes.titulo = i.value; marcar(); });
+  $$('[data-v]').forEach(i => i.oninput = () => {
+    const o = P(i.dataset.v).variantes.opciones[i.dataset.j];
+    if (i.dataset.f === 'precio') o.precio = +i.value || 0; else { o.nombre = i.value; }
+    P(i.dataset.v).precio = Math.min(...P(i.dataset.v).variantes.opciones.map(x => x.precio)); marcar();
+  });
+  $$('[data-addv]').forEach(b => b.onclick = () => { const p = P(b.dataset.addv), os = p.variantes.opciones; os.push({ id: unico('opcion', os.map(o => o.id)), nombre: 'Otra', precio: p.precio }); pintarProds(); marcar(); });
+  $$('[data-delv]').forEach(b => b.onclick = () => { const p = P(b.dataset.delv); p.variantes.opciones.splice(+b.dataset.j, 1); if (!p.variantes.opciones.length) delete p.variantes; pintarProds(); marcar(); });
+  $$('[data-cc]').forEach(i => i.oninput = () => { const p = P(i.dataset.cc), n = Math.max(0, +i.value || 0); if (n) p.contiene[i.dataset.o] = n; else delete p.contiene[i.dataset.o]; marcar(); });
+  $$('[data-foto]').forEach(i => i.onchange = async () => { if (!i.files[0]) return; P(i.dataset.foto).foto = await leerFoto(i.files[0]); pintarProds(); marcar(); });
+  $$('[data-addp]').forEach(b => b.onclick = () => { C.productos.push({ id: unico('producto', C.productos.map(p => p.id)), cat: b.dataset.addp, nombre: 'Nuevo producto', precio: 50, desc: '', foto: null }); pintarProds(); pintarGeneral(); marcar(); });
+  $$('[data-dup]').forEach(b => b.onclick = () => { const p = P(b.dataset.dup), c = JSON.parse(JSON.stringify(p)); c.id = unico(p.nombre, C.productos.map(x => x.id)); c.nombre += ' (copia)'; C.productos.splice(+b.dataset.dup + 1, 0, c); pintarProds(); marcar(); });
+  $$('[data-arriba]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.arriba, p = P(i), antes = C.productos.slice(0, i).reverse().find(x => x.cat === p.cat);
+    if (!antes) return; const j = C.productos.indexOf(antes); [C.productos[j], C.productos[i]] = [C.productos[i], C.productos[j]]; pintarProds(); marcar();
+  });
+  $$('[data-delp]').forEach(b => b.onclick = () => {
+    const p = P(b.dataset.delp); if (!confirm(`¿Quitar "${p.nombre}"?`)) return;
+    C.productos.splice(+b.dataset.delp, 1); for (const x of C.productos) if (x.contiene) delete x.contiene[p.id];
+    pintarProds(); pintarGeneral(); marcar();
+  });
+}
+function pintarTodo() { pintarGeneral(); pintarExtras(); pintarCats(); pintarProds(); }
+
+// ---- guardar / respaldo
+function validar() {
+  const err = [];
+  if (!C.productos.length) err.push('No hay productos.');
+  for (const p of C.productos) {
+    if (!p.nombre.trim()) err.push('Hay un producto sin nombre.');
+    if (!(p.precio > 0)) err.push(`"${p.nombre}" no tiene precio.`);
+    if (p.contiene && !Object.keys(p.contiene).length) err.push(`El combo "${p.nombre}" no dice qué trae.`);
+  }
+  if (!/^\d{4,8}$/.test(String(C.pinPersonal))) err.push('El PIN debe ser de 4 a 8 números.');
+  return [...new Set(err)];
+}
+$('#guardar').onclick = () => {
+  normalizar(); const err = validar();
+  if (err.length) { $('#msg').textContent = 'No se guardó: ' + err.join(' '); return; }
+  try {
+    localStorage.setItem('kioskito:config', JSON.stringify(C));
+    sucio = false; $('#msg').textContent = 'Guardado. El kiosco ya usa este menú.'; pintarTodo();
+  } catch (e) { $('#msg').textContent = 'No cupo en el equipo: usa fotos más chicas o menos fotos.'; }
+};
+$('#exportar').onclick = () => {
+  normalizar();
+  const txt = '// Kioskito · respaldo del menú de ' + C.nombre + ' (' + new Date().toLocaleString('es-MX') + ')\nwindow.KIOSKITO_CLIENTE = ' + JSON.stringify(C, null, 2) + ';\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' }));
+  a.download = `kioskito-${C.id}-menu.js`; a.click();
+};
+$('#importar').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const t = await f.text(), json = t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1);
+    const nuevo = JSON.parse(json);
+    if (!Array.isArray(nuevo.productos)) throw 0;
+    C = nuevo; pintarTodo(); marcar(); $('#msg').textContent = 'Respaldo cargado. Revisa y dale Guardar.';
+  } catch { $('#msg').textContent = 'Ese archivo no es un respaldo de Kioskito.'; }
+};
+$('#reset').onclick = () => {
+  if (!confirm('¿Borrar el menú de este equipo y volver al menú de ejemplo?')) return;
+  localStorage.removeItem('kioskito:config'); C = JSON.parse(JSON.stringify(window.KIOSKITO_EJEMPLO)); pintarTodo();
+  sucio = false; $('#msg').textContent = 'De vuelta al menú de ejemplo.';
+};
+addEventListener('beforeunload', e => { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
+
+pintarTodo();
+})();
+</script>
+</body>
+</html>

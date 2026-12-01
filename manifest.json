@@ -1,0 +1,11 @@
+{
+  "name": "Kioskito",
+  "short_name": "Kioskito",
+  "description": "Kiosco de autopedido de NORTHPOINT Robotics",
+  "start_url": "kiosko.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#e5532b",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

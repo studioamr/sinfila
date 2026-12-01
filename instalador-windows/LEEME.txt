@@ -1,0 +1,50 @@
+﻿KIOSKITO - NORTHPOINT Robotics
+Como dejar el mini PC listo como kiosco (unos 20 minutos)
+==========================================================
+
+ANTES DE EMPEZAR
+1. Conecta la pantalla tactil (HDMI + el cable USB del touch), la impresora
+   termica (USB) y el internet (WiFi del restaurante o cable).
+2. En Windows, gira la pantalla a VERTICAL:
+   Configuracion > Sistema > Pantalla > Orientacion > Vertical.
+   Si el touch queda chueco: Panel de control > Configuracion de Tablet PC > Calibrar.
+3. Instala Google Chrome (google.com/chrome).
+4. Instala el driver de la impresora (viene en su CD o en la pagina del vendedor).
+   En las preferencias de la impresora pon papel de 80 mm y corte automatico.
+
+INSTALAR
+5. Copia esta carpeta al mini PC (USB) y dale doble clic a INSTALAR.bat.
+   Acepta el permiso de administrador.
+6. Enter para usar la direccion que ya trae. Al final escribe "s" para abrir el kiosco.
+
+QUE DEJA LISTO EL INSTALADOR
+- Chrome a pantalla completa con el kiosco, sin barras ni forma de salir.
+- Si alguien cierra Chrome, se vuelve a abrir solo en 3 segundos.
+- Abre solo cada vez que se prende el equipo.
+- Imprime el ticket sin preguntar en la impresora termica (la deja como predeterminada).
+- La pantalla nunca se apaga y el equipo nunca se duerme.
+- Sin deslizar desde las orillas, sin notificaciones, sin reinicios por Windows Update.
+
+LO UNICO QUE SE HACE A MANO
+7. Inicio de sesion automatico (para que tras un apagon arranque solo sin contrasena):
+   Tecla Windows + R, escribe  netplwiz  y Enter. Quita la palomita de
+   "Los usuarios deben escribir su nombre y contrasena". Aceptar y escribe
+   la contrasena de Windows ahi mismo. (Si no aparece esa palomita: Configuracion >
+   Cuentas > Opciones de inicio de sesion > desactiva "Windows Hello para cuentas Microsoft".)
+8. En el BIOS, si existe, activa "Restore on AC Power Loss" = Power On, para que
+   prenda solo cuando regrese la luz.
+
+EN EL KIOSCO
+- Cargar el menu del restaurante: en la portada, deja presionado el sello (esquina
+  de arriba) 3 segundos > PIN > "Editar menu". Lo que guardes ahi lo usa el kiosco.
+  Hazlo EN el kiosco: el menu y los pedidos viven en ese equipo.
+- Panel del dueno: mismo camino (sello 3 segundos > PIN).
+- PIN de fabrica: 1234. Cambialo en el editor antes de entregarlo.
+- Cobro con tarjeta: el cliente paga en la terminal del restaurante y el personal
+  teclea el PIN en la pantalla para confirmar.
+
+MANTENIMIENTO
+- Detener el kiosco: conecta un teclado, Ctrl+Alt+Supr > Administrador de tareas >
+  Archivo > Ejecutar nueva tarea > busca SALIR-DEL-KIOSCO.bat en esta carpeta.
+- Volver a abrirlo: ABRIR-KIOSCO.bat o reinicia el equipo.
+- Quitar el kiosco para siempre: DESINSTALAR.bat.

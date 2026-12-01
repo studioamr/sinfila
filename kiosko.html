@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kioskito</title>
+<link href="fuentes/fuentes.css" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<script src="clientes/demo/config.js"></script>
+<script src="js/menu-local.js"></script>
+<script src="js/motor.js"></script>
+<style>
+:root{--fondo:#F7F5EF;--tinta:#141412;--acento:#E01F27;--suave:#6c6a63;--linea:#dedad0;--tarjeta:#fff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:#0b0b0b;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tinta)}
+/* la app siempre es un lienzo vertical 9:16 que se ajusta a la pantalla */
+.lienzo{position:absolute;inset:0;margin:auto;aspect-ratio:9/16;height:100%;max-width:100%;background:var(--fondo);container-type:size;overflow:hidden}
+@media (max-aspect-ratio:9/16){.lienzo{height:auto;width:100%}}
+.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.92}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pant{position:absolute;inset:0;display:none;flex-direction:column}
+.pant.on{display:flex}
+svg{display:block}
+
+/* PORTADA */
+#portada{background:var(--tinta);color:#fff}
+#portada .foto{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.05)}
+#portada .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.85) 78%)}
+#portada .cont{position:relative;margin-top:auto;padding:0 6cqw 7cqw}
+.sello{display:inline-flex;align-items:center;gap:2.2cqw}
+.sello b{background:var(--acento);color:#fff;font-size:9cqw;padding:1.2cqw 2.4cqw .4cqw;border-radius:1.4cqw}
+.sello span{font-size:4.6cqw;letter-spacing:.18em}
+#portada h1{font-size:19cqw;margin:4cqw 0 2cqw}
+#portada p{font-size:3.6cqw;opacity:.8;margin-bottom:6cqw}
+.donde{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.donde button{background:#fff;color:var(--tinta);border-radius:3cqw;padding:5cqw 4cqw;text-align:left;display:flex;flex-direction:column;gap:2cqw}
+.donde button:last-child{background:var(--acento);color:#fff}
+.donde svg{width:8cqw;height:8cqw}
+.donde .d{font-size:8cqw}
+.donde small{font-size:2.8cqw;opacity:.75}
+.pulso{animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{50%{transform:scale(.985)}}
+
+/* MENÚ */
+.top{display:flex;align-items:center;justify-content:space-between;padding:4cqw 5cqw 3cqw}
+.top .sello b{font-size:6.4cqw}.top .sello span{font-size:3.2cqw}
+.chip{border:.3cqw solid var(--linea);border-radius:99px;padding:1.6cqw 3.4cqw;font-size:2.8cqw;font-weight:600;display:flex;gap:1.6cqw;align-items:center}
+.chip svg{width:3.4cqw;height:3.4cqw}
+.cats{display:flex;gap:2cqw;padding:0 5cqw 3cqw;overflow-x:auto;scrollbar-width:none}
+.cats button{flex:none;font-size:3.4cqw;font-weight:700;padding:2.4cqw 4cqw;border-radius:99px;background:var(--tarjeta);border:.3cqw solid var(--linea)}
+.cats button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.lista{flex:1;overflow-y:auto;padding:0 5cqw 4cqw;scroll-behavior:smooth;scrollbar-width:none}
+.lista h2{font-size:7.6cqw;margin:5cqw 0 3cqw}
+.lista h2:first-child{margin-top:1cqw}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.prod{background:var(--tarjeta);border-radius:3cqw;overflow:hidden;text-align:left;display:flex;flex-direction:column;border:.3cqw solid var(--linea);position:relative}
+.prod:active{transform:scale(.98)}
+.prod .ft{aspect-ratio:1/1;background:#eae6dc center/cover}
+.prod .sinft{aspect-ratio:1/1;display:grid;place-items:center;background:var(--tinta);color:#fff;padding:4cqw;text-align:center}
+.prod .sinft .d{font-size:16cqw;opacity:.9}
+.combo.sinfoto .tx{padding:6cqw}
+.prod .tx{padding:2.6cqw 3cqw 3cqw;display:flex;flex-direction:column;gap:1cqw;flex:1}
+.prod .nm{font-weight:800;font-size:3.6cqw;line-height:1.1}
+.prod .ds{font-size:2.6cqw;color:var(--suave);line-height:1.3}
+.prod .pr{margin-top:auto;padding-top:1.4cqw;display:flex;justify-content:space-between;align-items:center}
+.prod .pr b{font-size:4.2cqw}
+.mas{width:7.6cqw;height:7.6cqw;border-radius:50%;background:var(--acento);color:#fff;display:grid;place-items:center}
+.mas svg{width:4cqw;height:4cqw}
+.etq{position:absolute;top:2.4cqw;left:2.4cqw;background:var(--acento);color:#fff;font-size:2.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:1cqw 2cqw;border-radius:99px}
+.cant{position:absolute;top:2.4cqw;right:2.4cqw;background:var(--tinta);color:#fff;font-weight:800;font-size:3cqw;min-width:6.4cqw;height:6.4cqw;border-radius:99px;display:grid;place-items:center}
+/* combo ancla: arriba y grande */
+.combo{grid-column:1/-1;flex-direction:row;background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.combo .ft{width:44%;aspect-ratio:auto}
+.combo .tx{padding:4cqw}
+.combo .nm{font-family:'Bebas Neue';font-size:9cqw;font-weight:400;line-height:.9}
+.combo .ds{color:#cfccc4;font-size:3cqw}
+.combo .vale{font-size:3cqw;color:#cfccc4}.combo .vale s{opacity:.8}
+.combo .pr b{font-size:7cqw}
+
+/* barra inferior */
+.barra{background:var(--tarjeta);border-top:.3cqw solid var(--linea);padding:3cqw 5cqw 4cqw}
+.meta{font-size:2.9cqw;font-weight:600;margin-bottom:2cqw;display:flex;justify-content:space-between;gap:2cqw}
+.meta.ok{color:var(--acento)}
+.riel{height:1.4cqw;background:var(--linea);border-radius:99px;overflow:hidden;margin-bottom:3cqw}
+.riel i{display:block;height:100%;background:var(--acento);border-radius:99px;transition:width .4s}
+.cta{width:100%;background:var(--acento);color:#fff;border-radius:3cqw;padding:4.4cqw 5cqw;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:4.4cqw}
+.cta:disabled{background:#cfcac0}
+.cta.neg{background:var(--tinta)}
+.cta small{font-weight:600;opacity:.85;font-size:3cqw}
+.sec{width:100%;padding:3.6cqw;font-weight:700;font-size:3.4cqw;color:var(--suave);margin-top:1.6cqw}
+
+/* hoja (modal desde abajo) */
+.hoja{position:absolute;inset:0;background:rgba(10,10,10,.55);display:none;align-items:flex-end;z-index:5}
+.hoja.on{display:flex}
+.hoja .caja{background:var(--fondo);width:100%;max-height:88%;border-radius:5cqw 5cqw 0 0;display:flex;flex-direction:column;overflow:hidden;animation:sube .22s ease-out}
+@keyframes sube{from{transform:translateY(12%);opacity:.4}}
+.hoja .ft{aspect-ratio:16/10;background:#eae6dc center/cover;flex:none}
+.hoja .cuerpo{padding:5cqw;overflow-y:auto}
+.hoja h3{font-size:10cqw}
+.hoja .ds{font-size:3.4cqw;color:var(--suave);margin:2cqw 0 4cqw;line-height:1.35}
+.grupo{margin-bottom:4cqw}
+.grupo h4{font-size:3.2cqw;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1cqw}
+.grupo .nota{font-size:2.8cqw;color:var(--acento);font-weight:700;margin-bottom:2cqw}
+.op{width:100%;display:flex;justify-content:space-between;align-items:center;padding:3.6cqw 4cqw;border:.4cqw solid var(--linea);background:var(--tarjeta);border-radius:2.6cqw;margin-bottom:2cqw;font-size:3.6cqw;font-weight:600}
+.op.on{border-color:var(--tinta);box-shadow:inset 0 0 0 .3cqw var(--tinta)}
+.op .mk{width:5.4cqw;height:5.4cqw;border-radius:1.2cqw;border:.4cqw solid var(--linea);display:grid;place-items:center;margin-right:3cqw}
+.op.on .mk{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.op.radio .mk{border-radius:50%}
+.op .mk svg{width:3.4cqw;height:3.4cqw}
+.op:not(.on) .mk svg{visibility:hidden}
+.op span{display:flex;align-items:center}
+.pie{display:flex;gap:3cqw;padding:3cqw 5cqw 5cqw;border-top:.3cqw solid var(--linea);background:var(--fondo)}
+.stepper{display:flex;align-items:center;gap:3cqw;background:var(--tarjeta);border:.3cqw solid var(--linea);border-radius:3cqw;padding:0 2cqw}
+.stepper button{width:9cqw;height:9cqw;display:grid;place-items:center}
+.stepper svg{width:4.4cqw;height:4.4cqw}
+.stepper b{font-size:5cqw;min-width:5cqw;text-align:center}
+.pie .cta{flex:1}
+
+/* revisión */
+.cab{padding:5cqw 5cqw 2cqw;display:flex;align-items:center;gap:3cqw}
+.cab h2{font-size:10cqw}
+.atras{width:10cqw;height:10cqw;border-radius:50%;border:.3cqw solid var(--linea);display:grid;place-items:center;background:var(--tarjeta)}
+.atras svg{width:5cqw;height:5cqw}
+.lineas{flex:1;overflow-y:auto;padding:2cqw 5cqw}
+.ln{display:flex;gap:3cqw;align-items:center;padding:3.4cqw 0;border-bottom:.3cqw dashed var(--linea)}
+.ln .i{flex:1}
+.ln .n{font-weight:800;font-size:3.8cqw}
+.ln .x{font-size:2.8cqw;color:var(--suave);margin-top:.6cqw}
+.ln .p{font-weight:800;font-size:3.8cqw;min-width:14cqw;text-align:right}
+.ln .stepper{border-radius:99px}
+.ln .stepper button{width:7.4cqw;height:7.4cqw}
+.ln .stepper b{font-size:3.8cqw}
+.ln.regalo .p{color:var(--acento)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:3cqw 0}
+.tot span{font-size:3.6cqw;color:var(--suave);font-weight:600}
+.tot b{font-size:9cqw}
+
+/* upsell */
+#ofertas .cab{flex-direction:column;align-items:flex-start;gap:1cqw;padding-top:7cqw}
+#ofertas .cab p{font-size:3.6cqw;color:var(--suave)}
+.ofs{flex:1;overflow-y:auto;padding:2cqw 5cqw;display:flex;flex-direction:column;gap:3cqw}
+.of{display:flex;background:var(--tarjeta);border:.3cqw solid var(--linea);border-radius:3.4cqw;overflow:hidden;min-height:30cqw}
+.of .ft{width:34%;background:#eae6dc center/cover;flex:none}
+.of .sinft{width:34%;flex:none;background:var(--tinta);color:#fff;display:grid;place-items:center;font-size:12cqw}
+.of .tx{padding:3.6cqw;display:flex;flex-direction:column;gap:1.4cqw;flex:1}
+.of .tt{font-weight:800;font-size:4cqw;line-height:1.15}
+.of .ds{font-size:2.9cqw;color:var(--suave);line-height:1.3}
+.of .vs{display:flex;gap:2cqw;margin-top:1cqw}
+.of .vs button{font-size:2.8cqw;font-weight:700;border:.3cqw solid var(--linea);border-radius:99px;padding:1.4cqw 3cqw}
+.of .vs button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.of .add{margin-top:auto;align-self:flex-start;background:var(--acento);color:#fff;font-weight:800;font-size:3.6cqw;padding:2.6cqw 4.4cqw;border-radius:99px}
+.of.hecho{border-color:var(--acento)}
+.of.hecho .add{background:var(--tinta)}
+
+/* pago */
+.pagos{flex:1;padding:4cqw 5cqw;display:flex;flex-direction:column;gap:4cqw;justify-content:center}
+.pago{background:var(--tarjeta);border:.4cqw solid var(--linea);border-radius:4cqw;padding:7cqw 6cqw;display:flex;gap:5cqw;align-items:center;text-align:left}
+.pago svg{width:13cqw;height:13cqw;flex:none}
+.pago .d{font-size:9cqw}
+.pago small{display:block;font-size:3cqw;color:var(--suave);margin-top:1cqw}
+.pago.prin{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.pago.prin small{color:#bdbab2}
+.centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6cqw;gap:4cqw}
+.centro .monto{font-size:20cqw}
+.centro p{font-size:3.8cqw;color:var(--suave);max-width:70cqw;line-height:1.4}
+.term{width:34cqw;height:34cqw;border-radius:6cqw;background:var(--tinta);display:grid;place-items:center;color:#fff;position:relative}
+.term svg{width:16cqw;height:16cqw}
+.term::after{content:'';position:absolute;inset:-3cqw;border:.6cqw solid var(--acento);border-radius:8cqw;animation:onda 1.6s ease-out infinite}
+@keyframes onda{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
+.pin{display:flex;gap:2cqw;justify-content:center}
+.pin i{width:4cqw;height:4cqw;border-radius:50%;border:.4cqw solid var(--tinta)}
+.pin i.f{background:var(--tinta)}
+.tecl{display:grid;grid-template-columns:repeat(3,18cqw);gap:2.4cqw}
+.tecl button{height:13cqw;border-radius:3cqw;background:var(--tarjeta);border:.3cqw solid var(--linea);font-size:6cqw;font-weight:700}
+.personal{font-size:2.8cqw;text-transform:uppercase;letter-spacing:.12em;color:var(--suave);font-weight:700}
+
+/* turno */
+#turno{background:var(--acento);color:#fff}
+#turno .centro p{color:#fff;opacity:.9}
+#turno .num{font-size:52cqw;line-height:.8}
+#turno .lbl{font-size:4cqw;letter-spacing:.3em;font-weight:700}
+#turno .aviso{background:rgba(0,0,0,.18);padding:3cqw 5cqw;border-radius:99px;font-size:3.4cqw;font-weight:700}
+#turno .cta{background:#fff;color:var(--acento);justify-content:center}
+
+/* ¿sigues ahí? */
+.alerta{position:absolute;inset:0;background:rgba(10,10,10,.7);display:none;align-items:center;justify-content:center;z-index:9}
+.alerta.on{display:flex}
+.alerta .caja{background:var(--fondo);border-radius:5cqw;padding:8cqw 7cqw;width:78%;text-align:center}
+.alerta h3{font-size:11cqw;margin-bottom:2cqw}
+.alerta p{color:var(--suave);font-size:3.6cqw;margin-bottom:6cqw}
+.alerta .seg{font-size:16cqw;color:var(--acento)}
+
+/* ticket impreso (80 mm) */
+#ticket{display:none}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{background:#fff}
+  .lienzo{display:none}
+  #ticket{display:block;width:72mm;margin:0 auto;font:12px/1.35 'Courier New',monospace;color:#000;padding:3mm 0}
+  #ticket .corte{page-break-after:always;border-bottom:1px dashed #000;padding-bottom:4mm;margin-bottom:4mm}
+  #ticket .c{text-align:center}
+  #ticket .big{font-size:40px;font-weight:700;line-height:1}
+  #ticket table{width:100%;border-collapse:collapse}
+  #ticket td{vertical-align:top;padding:1px 0}
+  #ticket td:last-child{text-align:right}
+}
+</style>
+</head>
+<body>
+<div class="lienzo" id="app">
+
+  <!-- 0 · PORTADA -->
+  <section class="pant on" id="portada">
+    <div class="foto" id="portadaFoto"></div><div class="velo"></div>
+    <div class="cont">
+      <div class="sello"><b class="d" data-marca="corto">NP</b><span class="d" data-marca="linea">KIOSKITO</span></div>
+      <h1 class="d">Pide aquí.<br>Sin fila.</h1>
+      <p>Tócale, escoge y paga. Te llamamos por tu número.</p>
+      <div class="donde">
+        <button data-donde="aqui" class="pulso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 10h18M5 10v10M19 10v10M8 10V6a4 4 0 0 1 8 0v4"/></svg>
+          <span class="d">Para comer aquí</span><small>Te lo llevamos a la mesa</small></button>
+        <button data-donde="llevar" class="pulso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="d">Para llevar</span><small>Va sellado en su bolsa</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 · MENÚ -->
+  <section class="pant" id="menu">
+    <div class="top">
+      <div class="sello"><b class="d" data-marca="corto">NP</b><span class="d" data-marca="linea">KIOSKITO</span></div>
+      <button class="chip" id="cambiarDonde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span id="dondeTxt">Para comer aquí</span></button>
+    </div>
+    <nav class="cats" id="cats"></nav>
+    <div class="lista" id="lista"></div>
+    <div class="barra">
+      <div class="meta" id="meta"></div>
+      <div class="riel"><i id="riel"></i></div>
+      <button class="cta" id="verPedido" disabled><span>Ver mi pedido</span><span id="ctaTotal">$0</span></button>
+    </div>
+  </section>
+
+  <!-- 2 · REVISIÓN -->
+  <section class="pant" id="revision">
+    <div class="cab"><button class="atras" data-ir="menu" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="d">Tu pedido</h2></div>
+    <div class="lineas" id="lineas"></div>
+    <div class="barra">
+      <div class="tot"><span>Total</span><b class="d" id="revTotal">$0</b></div>
+      <button class="cta" id="aPagar"><span>Continuar</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="sec" data-ir="menu">Agregar algo más</button>
+    </div>
+  </section>
+
+  <!-- 3 · ¿ALGO MÁS? (upsell antes de pagar) -->
+  <section class="pant" id="ofertas">
+    <div class="cab"><h2 class="d">Antes de pagar</h2><p>Lo que más se pide con lo que llevas.</p></div>
+    <div class="ofs" id="ofs"></div>
+    <div class="barra">
+      <div class="tot"><span>Total</span><b class="d" id="ofTotal">$0</b></div>
+      <button class="cta neg" id="ofPagar"><span>Ir a pagar</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 4 · PAGO -->
+  <section class="pant" id="pago">
+    <div class="cab"><button class="atras" data-ir="revision" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="d">¿Cómo pagas?</h2></div>
+    <div class="pagos">
+      <div class="tot" style="padding:0 1cqw"><span>Total a pagar</span><b class="d" id="pagoTotal">$0</b></div>
+      <button class="pago prin" data-pago="tarjeta">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="36" height="26" rx="4"/><path d="M6 19h36M12 30h8"/></svg>
+        <div><span class="d">Tarjeta</span><small>Débito o crédito, en la terminal de al lado</small></div></button>
+      <button class="pago" data-pago="caja">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="38" height="22" rx="3"/><circle cx="24" cy="24" r="5"/><path d="M11 19v10M37 19v10"/></svg>
+        <div><span class="d">Efectivo</span><small>Imprimes tu ticket y pagas en barra</small></div></button>
+    </div>
+  </section>
+
+  <!-- 5 · TERMINAL -->
+  <section class="pant" id="terminal">
+    <div class="cab"><button class="atras" data-ir="pago" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="centro">
+      <div class="term"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 14a14 14 0 0 1 0 20M24 9a21 21 0 0 1 0 30M12 19a7 7 0 0 1 0 10"/></svg></div>
+      <div class="d monto" id="termMonto">$0</div>
+      <p>Acerca o inserta tu tarjeta en la terminal de al lado.</p>
+      <div style="margin-top:4cqw" class="personal">Personal: confirma el cobro</div>
+      <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      <div class="tecl" id="tecl"></div>
+    </div>
+  </section>
+
+  <!-- 6 · TURNO -->
+  <section class="pant" id="turno">
+    <div class="centro">
+      <div class="lbl">TU NÚMERO</div>
+      <div class="d num" id="turnoNum">00</div>
+      <div class="aviso" id="turnoAviso">Toma tu ticket</div>
+      <p id="turnoTexto">Te llamamos cuando esté listo.</p>
+      <button class="cta" id="otro" style="width:auto;padding:4cqw 9cqw;margin-top:4cqw">Listo <span id="cuenta" style="opacity:.6;margin-left:2cqw"></span></button>
+    </div>
+  </section>
+
+  <!-- hoja de producto -->
+  <div class="hoja" id="hoja"><div class="caja">
+    <div class="ft" id="hFoto"></div>
+    <div class="cuerpo">
+      <h3 class="d" id="hNom"></h3><p class="ds" id="hDesc"></p>
+      <div id="hOpc"></div>
+    </div>
+    <div class="pie">
+      <div class="stepper"><button id="hMenos" aria-label="Menos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><b id="hCant">1</b><button id="hMas" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <button class="cta" id="hAgregar"><span>Agregar</span><span id="hPrecio"></span></button>
+    </div>
+  </div></div>
+
+  <div class="alerta" id="alerta"><div class="caja">
+    <h3 class="d">¿Sigues ahí?</h3><p>Tu pedido se borra en</p><div class="d seg" id="alertaSeg">15</div>
+    <button class="cta" id="sigo" style="justify-content:center;margin-top:5cqw">Sigo pidiendo</button>
+  </div></div>
+</div>
+
+<div id="ticket"></div>
+
+<script>
+(() => {
+'use strict';
+const C = window.KIOSKITO_CLIENTE, M = window.KioskitoMotor, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const dinero = M.dinero, ICO = {
+  mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  menos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+};
+const params = new URLSearchParams(location.search);
+const IMPRIMIR = !params.has('noimprimir') && localStorage.getItem('kioskito:imprimir') !== 'no';
+const KEY = 'kioskito:' + C.id;
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+// tema del cliente
+for (const [k, v] of Object.entries(C.tema)) document.documentElement.style.setProperty('--' + k, v);
+$$('[data-marca]').forEach(el => el.textContent = C.marca[el.dataset.marca]);
+if (C.portada) $('#portadaFoto').style.backgroundImage = `url(${C.portada})`; // ruta completa o foto subida (data:)
+const foto = f => window.kioskitoFoto(C, f);
+
+let carrito = M.crearCarrito(C), donde = 'aqui', inicio = 0, vistos = new Set(), pago = null;
+const prod = Object.fromEntries(C.productos.map(p => [p.id, p]));
+
+function ir(id) {
+  $$('.pant').forEach(p => p.classList.toggle('on', p.id === id));
+  if (id === 'menu') pintarMenu();
+  if (id === 'revision') pintarRevision();
+  if (id === 'pago') $('#pagoTotal').textContent = dinero(carrito.subtotal());
+  tocar();
+}
+$$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+
+// ---------- PORTADA
+$$('[data-donde]').forEach(b => b.onclick = () => {
+  donde = b.dataset.donde; inicio = Date.now();
+  $('#dondeTxt').textContent = donde === 'aqui' ? 'Para comer aquí' : 'Para llevar';
+  pintarCats(); ir('menu');
+});
+$('#cambiarDonde').onclick = () => {
+  donde = donde === 'aqui' ? 'llevar' : 'aqui';
+  $('#dondeTxt').textContent = donde === 'aqui' ? 'Para comer aquí' : 'Para llevar';
+};
+
+// ---------- MENÚ
+function pintarCats() {
+  $('#cats').innerHTML = C.categorias.map((c, i) => `<button class="${i ? '' : 'on'}" data-cat="${c.id}">${c.nombre}</button>`).join('');
+  $$('#cats button').forEach(b => b.onclick = () => {
+    const h = $('#h-' + b.dataset.cat); $('#lista').scrollTo({ top: h.offsetTop - $('#lista').offsetTop - 8 });
+  });
+  $('#lista').onscroll = () => {
+    const y = $('#lista').scrollTop + $('#lista').offsetTop + 40;
+    let act = C.categorias[0].id;
+    for (const c of C.categorias) { const h = $('#h-' + c.id); if (h && h.offsetTop <= y) act = c.id; }
+    $$('#cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === act));
+  };
+}
+function tarjeta(p) {
+  const n = carrito.cuenta(p.id);
+  // sin foto: monograma con la inicial (la foto real se pone en el config del restaurante)
+  const img = p.foto ? `<div class="ft" style="background-image:${foto(p.foto)}"></div>` : `<div class="sinft"><span class="d">${p.nombre[0]}</span></div>`;
+  if (p.contiene) return `<button class="prod combo${p.foto ? '' : ' sinfoto'}" data-p="${p.id}">${p.foto ? img : ''}<div class="tx">
+      <span class="etq" style="position:static;align-self:flex-start;margin-bottom:1cqw">El combo de la casa</span>
+      <span class="nm">${p.nombre}</span><span class="ds">${p.desc}</span>
+      ${p.vale ? `<span class="vale">Suelto vale <s>${dinero(p.vale)}</s> · ahorras ${dinero(p.vale - p.precio)}</span>` : ''}
+      <span class="pr"><b>${dinero(p.precio)}</b><span class="mas">${ICO.mas}</span></span></div>
+      ${n ? `<span class="cant">${n}</span>` : ''}</button>`;
+  const desde = p.variantes ? Math.min(...p.variantes.opciones.map(o => o.precio)) : p.precio;
+  return `<button class="prod" data-p="${p.id}">${img}
+    ${p.etiqueta ? `<span class="etq">${p.etiqueta}</span>` : ''}${n ? `<span class="cant">${n}</span>` : ''}
+    <div class="tx"><span class="nm">${p.nombre}</span><span class="ds">${p.desc}</span>
+    <span class="pr"><b>${p.variantes && p.variantes.opciones.some(o => o.precio !== desde) ? 'desde ' : ''}${dinero(desde)}</b><span class="mas">${ICO.mas}</span></span></div></button>`;
+}
+function pintarMenu() {
+  const y = $('#lista').scrollTop;
+  $('#lista').innerHTML = C.categorias.map(c => {
+    const ps = C.productos.filter(p => p.cat === c.id);
+    return `<h2 class="d" id="h-${c.id}">${c.nombre}</h2><div class="grid">${ps.map(tarjeta).join('')}</div>`;
+  }).join('');
+  $('#lista').scrollTop = y;
+  $$('#lista [data-p]').forEach(b => b.onclick = () => abrir(b.dataset.p));
+  pintarBarra();
+}
+function pintarBarra() {
+  const u = carrito.revisarUmbral(), st = carrito.subtotal(), n = carrito.piezas();
+  $('#ctaTotal').textContent = dinero(st);
+  $('#verPedido').disabled = !n;
+  $('#verPedido span').textContent = n ? `Ver mi pedido · ${n}` : 'Ver mi pedido';
+  if (u.activo) {
+    $('#meta').className = 'meta' + (u.logrado ? ' ok' : '');
+    $('#meta').innerHTML = u.logrado ? `<span>Ganaste: ${u.texto.toLowerCase()}</span><span>${ICO.ok.replace('<svg', '<svg width="18" height="18"')}</span>`
+      : `<span>Te faltan ${dinero(u.faltan)} para: ${u.texto.toLowerCase()}</span>`;
+    $('#riel').style.width = Math.min(100, st / u.monto * 100) + '%';
+  }
+}
+$('#verPedido').onclick = () => ir('revision');
+
+// ---------- HOJA DE PRODUCTO
+let sel = null;
+function abrir(id) {
+  const p = prod[id];
+  sel = { p, cant: 1, variante: p.variantes ? p.variantes.opciones[0].id : null, extras: new Set() };
+  $('#hFoto').style.display = p.foto ? '' : 'none';
+  $('#hFoto').style.backgroundImage = foto(p.foto);
+  $('#hNom').textContent = p.nombre; $('#hDesc').textContent = p.desc;
+  let h = '';
+  if (p.variantes) h += `<div class="grupo"><h4>${p.variantes.titulo}</h4>${p.variantes.opciones.map(o =>
+    `<button class="op radio" data-v="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b>${dinero(o.precio)}</b></button>`).join('')}</div>`;
+  for (const g of p.extras || []) { const G = C.extras[g];
+    h += `<div class="grupo"><h4>${G.titulo}</h4>${G.nota ? `<div class="nota">${G.nota}</div>` : ''}${G.opciones.map(o =>
+      `<button class="op" data-x="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b>+${dinero(o.precio)}</b></button>`).join('')}</div>`; }
+  $('#hOpc').innerHTML = h;
+  $$('#hOpc [data-v]').forEach(b => b.onclick = () => { sel.variante = b.dataset.v; pintarHoja(); });
+  $$('#hOpc [data-x]').forEach(b => b.onclick = () => { sel.extras.has(b.dataset.x) ? sel.extras.delete(b.dataset.x) : sel.extras.add(b.dataset.x); pintarHoja(); });
+  pintarHoja(); $('#hoja').classList.add('on'); tocar();
+}
+function extrasSel() { return (sel.p.extras || []).flatMap(g => C.extras[g].opciones.filter(o => sel.extras.has(o.id))); }
+function pintarHoja() {
+  $$('#hOpc [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === sel.variante));
+  $$('#hOpc [data-x]').forEach(b => b.classList.toggle('on', sel.extras.has(b.dataset.x)));
+  const base = sel.variante ? sel.p.variantes.opciones.find(o => o.id === sel.variante).precio : sel.p.precio;
+  const unit = base + extrasSel().reduce((s, e) => s + e.precio, 0);
+  $('#hCant').textContent = sel.cant; $('#hPrecio').textContent = dinero(unit * sel.cant);
+}
+$('#hMenos').onclick = () => { sel.cant = Math.max(1, sel.cant - 1); pintarHoja(); };
+$('#hMas').onclick = () => { sel.cant = Math.min(20, sel.cant + 1); pintarHoja(); };
+$('#hAgregar').onclick = () => {
+  carrito.agregar(sel.p.id, { cant: sel.cant, variante: sel.variante, extras: extrasSel() });
+  $('#hoja').classList.remove('on'); pintarMenu();
+};
+$('#hoja').onclick = e => { if (e.target.id === 'hoja') $('#hoja').classList.remove('on'); };
+
+// ---------- REVISIÓN
+function pintarRevision() {
+  const ls = carrito.lineas;
+  if (!ls.length) return ir('menu');
+  $('#lineas').innerHTML = ls.map(l => `<div class="ln${l.regalo ? ' regalo' : ''}">
+    <div class="i"><div class="n">${l.regalo ? '' : l.cant + ' × '}${l.nombre}</div>
+      <div class="x">${[l.variante, ...l.extras.map(e => '+ ' + e.nombre)].filter(Boolean).join(' · ') || (l.regalo ? 'Regalo de la casa' : '')}</div></div>
+    ${l.regalo ? '' : `<div class="stepper"><button data-k="${l.key}" data-d="-1">${ICO.menos}</button><b>${l.cant}</b><button data-k="${l.key}" data-d="1">${ICO.mas}</button></div>`}
+    <div class="p">${l.regalo ? 'Gratis' : dinero(l.unit * l.cant)}</div></div>`).join('');
+  $$('#lineas [data-k]').forEach(b => b.onclick = () => { carrito.cambiar(+b.dataset.k, +b.dataset.d); pintarRevision(); tocar(); });
+  $('#revTotal').textContent = dinero(carrito.subtotal());
+}
+$('#aPagar').onclick = () => {
+  const s = carrito.sugerencias().filter(x => !vistos.has(x.tipo + (x.id || '')));
+  if (!s.length) return ir('pago');
+  ofertas = s; s.forEach(x => vistos.add(x.tipo + (x.id || '')));
+  pintarOfertas(); ir('ofertas');
+};
+
+// ---------- UPSELL
+let ofertas = [];
+function pintarOfertas() {
+  $('#ofs').innerHTML = ofertas.map((o, i) => `<div class="of${o.hecho ? ' hecho' : ''}">
+    ${o.foto ? `<div class="ft" style="background-image:${foto(o.foto)}"></div>` : `<div class="sinft d">${C.marca.corto}</div>`}
+    <div class="tx"><div class="tt">${o.titulo}</div><div class="ds">${o.texto}</div>
+    ${o.variantes && !o.hecho ? `<div class="vs">${o.variantes.opciones.map(v => `<button data-i="${i}" data-v="${v.id}" class="${(o.elegida || o.variante) === v.id ? 'on' : ''}">${v.nombre}</button>`).join('')}</div>` : ''}
+    <button class="add" data-add="${i}">${o.hecho ? 'Agregado' : 'Agregar +' + dinero(o.precio)}</button></div></div>`).join('');
+  $$('#ofs [data-v]').forEach(b => b.onclick = () => { ofertas[b.dataset.i].elegida = b.dataset.v; pintarOfertas(); });
+  $$('#ofs [data-add]').forEach(b => b.onclick = () => {
+    const o = ofertas[b.dataset.add]; if (o.hecho) return;
+    carrito.aceptar(o, o.elegida); o.hecho = true;
+    // lo aceptado puede volver otra oferta innecesaria (el combo ya trae bebida): se recalculan
+    const llave = x => x.tipo + (x.id || ''), vigentes = new Set(carrito.sugerencias().map(llave));
+    ofertas = ofertas.filter(x => x.hecho || vigentes.has(llave(x)));
+    pintarOfertas(); tocar();
+  });
+  const n = ofertas.filter(o => o.hecho).length;
+  $('#ofPagar span').textContent = n ? 'Listo, ir a pagar' : 'No, gracias. Ir a pagar';
+  $('#ofTotal').textContent = dinero(carrito.subtotal());
+}
+$('#ofPagar').onclick = () => ir('pago');
+
+// ---------- PAGO
+$$('[data-pago]').forEach(b => b.onclick = () => {
+  pago = b.dataset.pago;
+  if (pago === 'caja') return cerrar('por cobrar');
+  pin = ''; pintarPin(); $('#termMonto').textContent = dinero(carrito.subtotal()); ir('terminal');
+});
+// Piloto: el personal confirma que la terminal aprobó. Siguiente paso: webhook de Mercado Pago Point.
+let pin = '';
+$('#tecl').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'←'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('');
+$$('#tecl [data-k]').forEach(b => b.onclick = () => {
+  const k = b.dataset.k;
+  pin = k === '←' ? pin.slice(0, -1) : (pin + k).slice(0, 4);
+  pintarPin(); tocar();
+  if (pin.length === 4) setTimeout(() => {
+    if (pin === C.pinPersonal) cerrar('pagado');
+    else { pin = ''; pintarPin(); $('#pinDots').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260}); }
+  }, 150);
+});
+function pintarPin() { $$('#pinDots i').forEach((i, n) => i.classList.toggle('f', n < pin.length)); }
+
+// ---------- CIERRE: guardar, turno, ticket
+function siguienteTurno() {
+  const hoy = new Date().toDateString(), t = leer(KEY + ':turno', { dia: hoy, n: 0 });
+  if (t.dia !== hoy) { t.dia = hoy; t.n = 0; }
+  t.n++; guardar(KEY + ':turno', t); return t.n;
+}
+function cerrar(estado) {
+  const turno = siguienteTurno();
+  const pedido = {
+    id: Date.now().toString(36), ts: Date.now(), turno, donde, pago, estado,
+    total: carrito.subtotal(), extra: carrito.ventaExtra(),
+    segundos: Math.round((Date.now() - inicio) / 1000),
+    lineas: carrito.lineas.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, unit: l.unit, variante: l.variante, extras: l.extras.map(e => e.nombre), origen: l.origen, regalo: l.regalo })),
+  };
+  const ps = leer(KEY + ':pedidos', []); ps.push(pedido); guardar(KEY + ':pedidos', ps);
+  $('#turnoNum').textContent = String(turno).padStart(2, '0');
+  $('#turnoAviso').textContent = estado === 'pagado' ? 'Pagado · toma tu ticket' : 'Paga en barra con tu ticket';
+  $('#turnoTexto').textContent = donde === 'aqui' ? 'Siéntate. Te lo llevamos cuando esté listo.' : 'Te llamamos por tu número cuando esté listo.';
+  ir('turno'); imprimir(pedido); cuentaAtras();
+}
+function imprimir(p) {
+  const fecha = new Date(p.ts).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+  const filas = p.lineas.map(l => `<tr><td>${l.cant} ${l.nombre}${l.variante ? ' (' + l.variante + ')' : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + e).join('')}</td><td>${l.regalo ? 'REGALO' : dinero(l.unit * l.cant)}</td></tr>`).join('');
+  const cocina = p.lineas.map(l => `<tr><td><b>${l.cant} × ${l.nombre.toUpperCase()}</b>${l.variante ? ' · ' + l.variante : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + e.toUpperCase()).join('')}</td><td></td></tr>`).join('');
+  $('#ticket').innerHTML = `
+    <div class="corte"><div class="c"><b>${C.nombre}</b><br>${fecha}</div><br>
+      <div class="c">TU NÚMERO</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
+      <div class="c">${p.donde === 'aqui' ? 'PARA COMER AQUÍ' : 'PARA LLEVAR'}</div><br>
+      <table>${filas}</table><hr><table><tr><td><b>TOTAL</b></td><td><b>${dinero(p.total)}</b></td></tr></table>
+      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${C.marca.lema}<br><small>pedido hecho en Kioskito · NORTHPOINT Robotics</small></div></div>
+    <div><div class="c"><b>COCINA</b> · ${fecha}</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
+      <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? 'PAGADO' : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
+  if (IMPRIMIR) setTimeout(() => window.print(), 300);
+}
+let reloj = null;
+function cuentaAtras() {
+  let s = 12; clearInterval(reloj);
+  const pinta = () => $('#cuenta').textContent = s + 's';
+  pinta(); reloj = setInterval(() => { s--; pinta(); if (s <= 0) reiniciar(); }, 1000);
+}
+$('#otro').onclick = () => reiniciar();
+function reiniciar() {
+  clearInterval(reloj); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null;
+  $('#hoja').classList.remove('on'); $('#alerta').classList.remove('on'); $('#lista').scrollTop = 0; ir('portada');
+}
+
+// ---------- ¿SIGUES AHÍ? (pedido abandonado se borra solo)
+let ultimo = Date.now(), alertaT = null;
+function tocar() { ultimo = Date.now(); }
+document.addEventListener('pointerdown', tocar, true);
+setInterval(() => {
+  const en = $$('.pant').find(p => p.classList.contains('on')).id;
+  if (en === 'portada' || en === 'turno' || $('#alerta').classList.contains('on')) return;
+  if (Date.now() - ultimo > 45000) {
+    let s = 15; $('#alertaSeg').textContent = s; $('#alerta').classList.add('on');
+    alertaT = setInterval(() => {
+      s--; $('#alertaSeg').textContent = s;
+      if (s <= 0) {
+        clearInterval(alertaT);
+        if (carrito.piezas()) { const a = leer(KEY + ':abandonos', []); a.push({ ts: Date.now(), total: carrito.subtotal() }); guardar(KEY + ':abandonos', a); }
+        reiniciar();
+      }
+    }, 1000);
+  }
+}, 2000);
+$('#sigo').onclick = () => { clearInterval(alertaT); $('#alerta').classList.remove('on'); tocar(); };
+
+// Panel del dueño: mantener presionado el sello de la portada 3 segundos
+let lp = null;
+$('#portada .sello').addEventListener('pointerdown', () => lp = setTimeout(() => location.href = 'panel.html', 3000));
+['pointerup', 'pointerleave'].forEach(e => $('#portada .sello').addEventListener(e, () => clearTimeout(lp)));
+document.addEventListener('contextmenu', e => e.preventDefault());
+// sin internet: el service worker guarda todo lo necesario para seguir tomando pedidos
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

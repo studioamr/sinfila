@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kioskito · Panel</title>
+<link href="fuentes/fuentes.css" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<script src="clientes/demo/config.js"></script>
+<script src="js/menu-local.js"></script>
+<script src="js/motor.js"></script>
+<style>
+:root{--fondo:#f3f0ea;--tinta:#121212;--acento:#e5532b;--suave:#6b675f;--linea:#d9d4ca;--tarjeta:#fbfaf7;--bien:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
+.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.95}
+button,input,select{font:inherit;color:inherit}
+.w{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.sello{display:flex;align-items:center;gap:10px}
+.sello b{background:var(--acento);color:#fff;font-size:26px;padding:6px 10px 2px;border-radius:7px}
+.sello span{font-size:20px;letter-spacing:.14em}
+.sello small{display:block;font:600 11px Inter;letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.rng button,.btn{border:1px solid var(--linea);background:var(--tarjeta);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.rng button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+h1{font-size:44px;margin-bottom:6px}
+.lead{color:var(--suave);margin-bottom:22px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.k{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:16px}
+.k small{display:block;font-size:12px;font-weight:600;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
+.k b{display:block;font-family:'Bebas Neue';font-weight:400;font-size:40px;line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.k span{font-size:13px;color:var(--suave)}
+.k .up{color:var(--bien);font-weight:700}.k .down{color:var(--acento);font-weight:700}
+.hero{background:var(--tinta);color:#fff;border-radius:16px;padding:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-bottom:12px}
+.hero h2{font-size:30px;margin-bottom:8px}
+.hero p{color:#c9c6be;font-size:14px}
+.cuenta{display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.cuenta div{display:flex;justify-content:space-between;border-bottom:1px dashed #3a3a3a;padding-bottom:8px;font-size:14px}
+.cuenta .t{border:0;font-size:20px;font-weight:800;padding-top:4px}
+.cuenta .t b{color:#7fd39f}.cuenta .neg b{color:#ff9a7f}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px}
+.card h3{font-size:24px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);padding:6px 4px;border-bottom:1px solid var(--linea)}
+td{padding:8px 4px;border-bottom:1px solid var(--linea)}
+td.n,th.n{text-align:right}
+.barra{height:8px;background:var(--linea);border-radius:99px;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:var(--acento)}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e8f3ec;color:var(--bien)}
+.pill.c{background:#fde9e3;color:var(--acento)}
+.vacio{color:var(--suave);padding:20px 0;text-align:center}
+.ajustes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}
+.ajustes label{font-size:12px;font-weight:600;color:var(--suave);display:grid;gap:6px}
+.ajustes input{border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn.rojo{color:var(--acento)}
+/* candado */
+#candado{position:fixed;inset:0;background:var(--fondo);display:grid;place-items:center;z-index:9}
+#candado .c{text-align:center}
+#candado h2{font-size:40px;margin:14px 0 4px}
+#candado p{color:var(--suave);margin-bottom:18px}
+#candado input{font-size:28px;letter-spacing:.5em;text-align:center;width:200px;padding:12px;border:1px solid var(--linea);border-radius:12px;background:#fff}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.hero,.dos{grid-template-columns:1fr}.ajustes{grid-template-columns:1fr}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div id="candado"><div class="c">
+  <div class="sello" style="justify-content:center"><b class="d">NP</b><span class="d">KIOSKITO</span></div>
+  <h2 class="d">Panel del dueño</h2><p>Escribe el PIN del personal</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" autofocus>
+</div></div>
+
+<div class="w">
+  <header>
+    <div class="sello"><b class="d">NP</b><div><span class="d">KIOSKITO</span><small id="nomCliente"></small></div></div>
+    <div class="rng" id="rng"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button><a class="btn" href="editor.html">Editar menú</a><a class="btn" href="kiosko.html">Volver al kiosco</a></div>
+  </header>
+
+  <h1 class="d">Lo que el kiosco hizo por tu negocio</h1>
+  <p class="lead">Cada número sale de los pedidos reales de esta pantalla. El ticket de antes lo pusiste tú en Ajustes.</p>
+
+  <div class="kpis">
+    <div class="k"><small>Ticket promedio</small><b id="kTicket">$0</b><span id="kSubida"></span></div>
+    <div class="k"><small>Venta que agregó el kiosco</small><b id="kExtra">$0</b><span id="kTasa"></span></div>
+    <div class="k"><small>Pedidos</small><b id="kPed">0</b><span id="kVenta"></span></div>
+    <div class="k"><small>Tiempo por pedido</small><b id="kTiempo">0s</b><span id="kAband"></span></div>
+  </div>
+
+  <div class="hero">
+    <div><h2 class="d">¿Se paga solo?</h2>
+      <p>Proyección a un mes con el ritmo de los días que lleva encendido. La venta extra se cuenta con tu margen, no completa: es lo que de verdad te queda.</p>
+      <p style="margin-top:10px" id="heroNota"></p></div>
+    <div class="cuenta" id="cuenta"></div>
+  </div>
+
+  <div class="dos">
+    <div class="card"><h3 class="d">Lo que más se pide</h3><div id="top"></div></div>
+    <div class="card"><h3 class="d">Últimos pedidos</h3><div id="ult"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px"><h3 class="d">Ajustes</h3>
+    <div class="ajustes">
+      <label>Ticket promedio antes del kiosco<input id="aBase" type="number" min="0"></label>
+      <label>Sueldo de la persona en caja (mes)<input id="aSueldo" type="number" min="0"></label>
+      <label>Margen sobre la venta extra (%)<input id="aMargen" type="number" min="0" max="100"></label>
+    </div>
+    <div class="fila">
+      <button class="btn" id="imp"></button>
+      <button class="btn" id="csv">Descargar pedidos (CSV)</button>
+      <button class="btn rojo" id="borrar">Borrar pedidos de prueba</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const C = window.KIOSKITO_CLIENTE, M = window.KioskitoMotor, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const dinero = M.dinero, KEY = 'kioskito:' + C.id;
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+for (const [k, v] of Object.entries(C.tema)) document.documentElement.style.setProperty('--' + k, v);
+$('#nomCliente').textContent = C.nombre;
+
+$('#pin').oninput = e => { if (e.target.value === C.pinPersonal) { $('#candado').remove(); pintar(); } else if (e.target.value.length === 4) e.target.value = ''; };
+
+const aj = Object.assign({ base: C.ticketBase, sueldo: C.sueldoCajero, margen: 60 }, leer(KEY + ':ajustes', {}));
+$('#aBase').value = aj.base; $('#aSueldo').value = aj.sueldo; $('#aMargen').value = aj.margen;
+$$('.ajustes input').forEach(i => i.oninput = () => {
+  aj.base = +$('#aBase').value || 0; aj.sueldo = +$('#aSueldo').value || 0; aj.margen = Math.min(100, +$('#aMargen').value || 0);
+  guardar(KEY + ':ajustes', aj); pintar();
+});
+
+let dias = 7;
+$$('#rng [data-d]').forEach(b => b.onclick = () => { dias = +b.dataset.d; $$('#rng [data-d]').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+
+function pintar() {
+  const ped = leer(KEY + ':pedidos', []), ab = leer(KEY + ':abandonos', []);
+  const m = M.metricas(ped, Object.assign({}, C, { ticketBase: aj.base }), dias);
+  const desde = Date.now() - dias * 864e5, nAb = ab.filter(a => a.ts >= desde).length;
+  $('#kTicket').textContent = dinero(m.ticket);
+  $('#kSubida').innerHTML = m.pedidos && aj.base ? `<span class="${m.subida >= 0 ? 'up' : 'down'}">${m.subida >= 0 ? '+' : ''}${(m.subida * 100).toFixed(1)}%</span> contra ${dinero(aj.base)} de antes` : 'Pon tu ticket de antes en Ajustes';
+  $('#kExtra').textContent = dinero(m.extra);
+  $('#kTasa').textContent = m.pedidos ? `${Math.round(m.tasaUpsell * 100)}% de los pedidos aceptó algo más` : '';
+  $('#kPed').textContent = m.pedidos;
+  $('#kVenta').textContent = `${dinero(m.venta)} vendidos`;
+  $('#kTiempo').textContent = Math.round(m.tiempoMedio) + 's';
+  $('#kAband').textContent = `${nAb} pedido${nAb === 1 ? '' : 's'} abandonado${nAb === 1 ? '' : 's'}`;
+
+  const utilExtra = m.extraMes * aj.margen / 100, renta = C.renta || 0;
+  const neto = utilExtra + aj.sueldo - renta;
+  $('#cuenta').innerHTML = `
+    <div><span>Utilidad de la venta extra (${aj.margen}%)</span><b>+${dinero(utilExtra)}</b></div>
+    <div><span>Sueldo de caja que ya no pagas</span><b>+${dinero(aj.sueldo)}</b></div>
+    <div><span>Renta de Kioskito</span><b>−${dinero(renta)}</b></div>
+    <div class="t ${neto < 0 ? 'neg' : ''}"><span>Te queda al mes</span><b>${neto >= 0 ? '+' : ''}${dinero(neto)}</b></div>`;
+  $('#heroNota').textContent = m.pedidos ? `Basado en ${m.pedidos} pedidos de ${m.diasActivos} día${m.diasActivos === 1 ? '' : 's'} con ventas.` : 'Todavía no hay pedidos en este periodo.';
+
+  const cuenta = {};
+  for (const p of ped.filter(p => p.ts >= desde)) for (const l of p.lineas) if (!l.regalo) cuenta[l.nombre] = (cuenta[l.nombre] || 0) + l.cant;
+  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 6), max = top.length ? top[0][1] : 1;
+  $('#top').innerHTML = top.length ? `<table>${top.map(([n, c]) => `<tr><td>${n}<div class="barra"><i style="width:${c / max * 100}%"></i></div></td><td class="n">${c}</td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
+
+  const ult = ped.filter(p => p.ts >= desde).slice(-8).reverse();
+  $('#ult').innerHTML = ult.length ? `<table><tr><th>#</th><th>Hora</th><th>Pago</th><th class="n">Extra</th><th class="n">Total</th></tr>${ult.map(p => `<tr>
+    <td>${String(p.turno).padStart(2, '0')}</td><td>${new Date(p.ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</td>
+    <td><span class="pill ${p.estado === 'pagado' ? '' : 'c'}">${p.estado === 'pagado' ? 'Tarjeta' : 'Por cobrar'}</span></td>
+    <td class="n">${p.extra ? '+' + dinero(p.extra) : ''}</td><td class="n"><b>${dinero(p.total)}</b></td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
+
+  $('#imp').textContent = localStorage.getItem('kioskito:imprimir') === 'no' ? 'Impresora: apagada' : 'Impresora: encendida';
+}
+$('#imp').onclick = () => { localStorage.setItem('kioskito:imprimir', localStorage.getItem('kioskito:imprimir') === 'no' ? 'si' : 'no'); pintar(); };
+$('#csv').onclick = () => {
+  const ped = leer(KEY + ':pedidos', []);
+  const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'productos']].concat(ped.map(p => [
+    new Date(p.ts).toISOString(), p.turno, p.donde, p.pago, p.estado, p.total, p.extra, p.segundos,
+    p.lineas.map(l => `${l.cant}x ${l.nombre}${l.extras.length ? ' +' + l.extras.join('+') : ''}`).join(' | ')]));
+  const csv = filas.map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = `kioskito-${C.id}-pedidos.csv`; a.click();
+};
+$('#borrar').onclick = () => {
+  if (!confirm('¿Borrar todos los pedidos guardados en esta pantalla? No se puede deshacer.')) return;
+  localStorage.removeItem(KEY + ':pedidos'); localStorage.removeItem(KEY + ':abandonos'); localStorage.removeItem(KEY + ':turno'); pintar();
+};
+})();
+</script>
+</body>
+</html>
