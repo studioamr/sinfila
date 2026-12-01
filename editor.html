@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kioskito · Editor de menú</title>
-<link href="fuentes/fuentes.css" rel="stylesheet">
+<link href="fuentes/jakarta.css" rel="stylesheet">
 <script src="clientes/demo/config.js"></script>
 <script>window.KIOSKITO_EJEMPLO = JSON.parse(JSON.stringify(window.KIOSKITO_CLIENTE));</script>
 <script src="js/menu-local.js"></script>
 <style>
-:root{--fondo:#f3f0ea;--tinta:#121212;--acento:#e5532b;--suave:#6b675f;--linea:#d9d4ca;--tarjeta:#fbfaf7}
+:root{--fondo:#f4f5f7;--tinta:#0f172a;--acento:#d7263d;--suave:#64748b;--linea:#e2e8f0;--tarjeta:#ffffff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--fondo);color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
-.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.95}
+body{background:var(--fondo);color:var(--tinta);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.d{font-weight:800;letter-spacing:-.03em;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
 .w{max-width:980px;margin:0 auto;padding:20px 16px 120px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .sello{display:flex;align-items:center;gap:10px}
 .sello b{background:var(--acento);color:#fff;font-size:26px;padding:6px 10px 2px;border-radius:7px}
-.sello span{font-size:20px;letter-spacing:.14em}
-h1{font-size:44px;margin-bottom:4px}
+.sello span{font-size:17px;font-weight:800;letter-spacing:.04em}
+h1{font-size:34px;margin-bottom:4px}
 .lead{color:var(--suave);margin-bottom:18px;max-width:64ch}
-.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px;margin-bottom:12px}
-.card h2{font-size:26px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:18px;margin-bottom:12px}
+.card h2{font-size:19px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .g{display:grid;gap:10px}
 .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
 label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--suave)}
@@ -31,13 +31,14 @@ input[type=color]{padding:2px;height:40px}
 input[type=checkbox]{width:auto}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta);font-weight:600}
 textarea{min-height:60px;resize:vertical}
+a.btn{text-decoration:none;color:inherit}
 .btn{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 .btn.prim{background:var(--acento);color:#fff;border-color:var(--acento)}
 .btn.neg{background:var(--tinta);color:#fff;border-color:var(--tinta)}
 .btn.rojo{color:var(--acento)}
 .btn.chico{padding:5px 10px;font-size:12px}
 .prod{border:1px solid var(--linea);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;display:grid;grid-template-columns:110px 1fr;gap:14px}
-.ft{width:110px;height:110px;border-radius:10px;background:#eae6dc center/cover;display:grid;place-items:center;color:var(--suave);font-size:12px;text-align:center;cursor:pointer;border:1px dashed var(--linea);position:relative;overflow:hidden}
+.ft{width:110px;height:110px;border-radius:10px;background:var(--fondo) center/cover;display:grid;place-items:center;color:var(--suave);font-size:12px;text-align:center;cursor:pointer;border:1px dashed var(--linea);position:relative;overflow:hidden}
 .ft input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .sub{border-top:1px dashed var(--linea);margin-top:10px;padding-top:10px}
 .sub h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
@@ -50,14 +51,14 @@ textarea{min-height:60px;resize:vertical}
 .barra .msg{flex:1;font-size:13px;color:#cfccc4;min-width:180px}
 .barra .btn{background:#222;border-color:#333;color:#fff}
 .barra .btn.prim{background:var(--acento);border-color:var(--acento)}
-.cat-t{font-size:22px;margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.cat-t{font-size:18px;margin:16px 0 8px;display:flex;align-items:center;gap:10px}
 .nota{font-size:12px;color:var(--suave)}
 #candado{position:fixed;inset:0;background:var(--fondo);display:grid;place-items:center;z-index:9}
 #candado .c{text-align:center}
-#candado h2{font-size:40px;margin:14px 0 4px}
+#candado h2{font-size:28px;margin:14px 0 4px}
 #candado p{color:var(--suave);margin-bottom:18px}
 #candado input{font-size:28px;letter-spacing:.5em;text-align:center;width:200px;padding:12px}
-@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:1fr}.prod{grid-template-columns:1fr}h1{font-size:36px}}
+@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:1fr}.prod{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>

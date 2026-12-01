@@ -1,8 +1,8 @@
 // Kioskito · funciona sin internet. Primero intenta la red (para recibir cambios) y si no hay, usa lo guardado.
-const CACHE = 'kioskito-v1';
+const CACHE = 'kioskito-v2';
 const BASE = ['kiosko.html', 'panel.html', 'editor.html', 'manifest.json', 'icono.svg',
   'js/motor.js', 'js/menu-local.js', 'clientes/demo/config.js',
-  'fuentes/fuentes.css', 'fuentes/bebas-latin.woff2', 'fuentes/bebas-latin-ext.woff2',
+  'fuentes/fuentes.css', 'fuentes/jakarta.css', 'fuentes/jakarta-latin.woff2', 'fuentes/jakarta-latin-ext.woff2', 'fuentes/bebas-latin.woff2', 'fuentes/bebas-latin-ext.woff2',
   'fuentes/inter-latin.woff2', 'fuentes/inter-latin-ext.woff2'];
 
 self.addEventListener('install', e => {

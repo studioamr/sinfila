@@ -4,192 +4,238 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Kioskito</title>
-<link href="fuentes/fuentes.css" rel="stylesheet">
+<link href="fuentes/jakarta.css" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <script src="clientes/demo/config.js"></script>
 <script src="js/menu-local.js"></script>
 <script src="js/motor.js"></script>
 <style>
-:root{--fondo:#F7F5EF;--tinta:#141412;--acento:#E01F27;--suave:#6c6a63;--linea:#dedad0;--tarjeta:#fff}
+:root{--fondo:#f4f5f7;--tinta:#0f172a;--acento:#d7263d;--suave:#64748b;--linea:#e2e8f0;--tarjeta:#fff;
+  --acento-suave:color-mix(in srgb,var(--acento) 9%,#fff);--acento-osc:color-mix(in srgb,var(--acento) 82%,#000);
+  --sombra:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;background:#0b0b0b;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tinta)}
-/* la app siempre es un lienzo vertical 9:16 que se ajusta a la pantalla */
+html,body{height:100%;background:#000;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+/* lienzo vertical 9:16 que se ajusta a cualquier pantalla; todo se mide en cqw (1cqw = 1% del ancho) */
 .lienzo{position:absolute;inset:0;margin:auto;aspect-ratio:9/16;height:100%;max-width:100%;background:var(--fondo);container-type:size;overflow:hidden}
 @media (max-aspect-ratio:9/16){.lienzo{height:auto;width:100%}}
-.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.92}
+.d{font-weight:800;letter-spacing:-.03em;line-height:1.02}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:active{transform:scale(.98)}
 .pant{position:absolute;inset:0;display:none;flex-direction:column}
-.pant.on{display:flex}
+.pant.on{display:flex;animation:entra .25s ease-out}
+@keyframes entra{from{opacity:.4}}
 svg{display:block}
+.num{font-variant-numeric:tabular-nums}
 
-/* PORTADA */
-#portada{background:var(--tinta);color:#fff}
-#portada .foto{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.05)}
-#portada .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.85) 78%)}
-#portada .cont{position:relative;margin-top:auto;padding:0 6cqw 7cqw}
-.sello{display:inline-flex;align-items:center;gap:2.2cqw}
-.sello b{background:var(--acento);color:#fff;font-size:9cqw;padding:1.2cqw 2.4cqw .4cqw;border-radius:1.4cqw}
-.sello span{font-size:4.6cqw;letter-spacing:.18em}
-.sello b:empty{display:none}
-#portada h1{font-size:19cqw;margin:4cqw 0 2cqw}
-#portada p{font-size:3.6cqw;opacity:.8;margin-bottom:6cqw}
-.donde{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
-.donde button{background:#fff;color:var(--tinta);border-radius:3cqw;padding:5cqw 4cqw;text-align:left;display:flex;flex-direction:column;gap:2cqw}
-.donde button:last-child{background:var(--acento);color:#fff}
-.donde svg{width:8cqw;height:8cqw}
-.donde .d{font-size:8cqw}
-.donde small{font-size:2.8cqw;opacity:.75}
-.pulso{animation:pulso 2.4s ease-in-out infinite}
-@keyframes pulso{50%{transform:scale(.985)}}
+/* ============ PORTADA ============ */
+#portada{background:var(--acento);color:#fff;overflow:hidden}
+#portada .foto{position:absolute;inset:0;background:center/cover}
+#portada .velo{position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 85% 10%,rgba(255,255,255,.16),transparent 60%),
+  linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.35) 100%)}
+#portada.confoto .velo{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.8) 75%)}
+#portada .arriba{position:relative;padding:6cqw 6cqw 0;display:flex;justify-content:space-between;align-items:center}
+.marca{display:flex;align-items:center;gap:2.4cqw;font-weight:800;font-size:4.4cqw;letter-spacing:.02em}
+.marca b{background:#fff;color:var(--acento);border-radius:2cqw;min-width:9cqw;height:9cqw;padding:0 1.6cqw;display:grid;place-items:center;font-size:4.2cqw;letter-spacing:0}
+.marca b:empty{display:none}
+.idioma{font-size:2.8cqw;font-weight:600;opacity:.85;display:flex;gap:1.6cqw;align-items:center}
+.idioma svg{width:3.6cqw;height:3.6cqw}
+#portada .abajo{position:relative;margin-top:auto;padding:0 6cqw 6cqw}
+#portada h1{font-size:15cqw;line-height:.95;letter-spacing:-.045em;font-weight:800}
+#portada .sub{font-size:3.8cqw;opacity:.88;margin:4cqw 0 7cqw;font-weight:500;max-width:70cqw}
+.donde{display:grid;grid-template-columns:1fr 1fr;gap:3.2cqw}
+.donde button{background:#fff;color:var(--tinta);border-radius:4.4cqw;padding:6cqw 5cqw 5.4cqw;text-align:left;display:flex;flex-direction:column;gap:6cqw;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.donde .ic{width:13cqw;height:13cqw;border-radius:50%;background:var(--acento-suave);color:var(--acento);display:grid;place-items:center}
+.donde .ic svg{width:7cqw;height:7cqw}
+.donde strong{display:block;font-size:5.4cqw;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.donde small{display:block;font-size:2.8cqw;color:var(--suave);margin-top:1.2cqw;font-weight:500}
+.pagos-ok{display:flex;justify-content:center;align-items:center;gap:2.4cqw;margin-top:5cqw;font-size:2.7cqw;font-weight:600;opacity:.85}
+.pagos-ok svg{width:4.4cqw;height:4.4cqw}
+.toca{display:flex;justify-content:center;margin-top:3cqw;font-size:2.6cqw;opacity:.6;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 
-/* MENÚ */
-.top{display:flex;align-items:center;justify-content:space-between;padding:4cqw 5cqw 3cqw}
-.top .sello b{font-size:6.4cqw}.top .sello span{font-size:3.2cqw}
-.chip{border:.3cqw solid var(--linea);border-radius:99px;padding:1.6cqw 3.4cqw;font-size:2.8cqw;font-weight:600;display:flex;gap:1.6cqw;align-items:center}
-.chip svg{width:3.4cqw;height:3.4cqw}
-.cats{display:flex;gap:2cqw;padding:0 5cqw 3cqw;overflow-x:auto;scrollbar-width:none}
-.cats button{flex:none;font-size:3.4cqw;font-weight:700;padding:2.4cqw 4cqw;border-radius:99px;background:var(--tarjeta);border:.3cqw solid var(--linea)}
-.cats button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-.lista{flex:1;overflow-y:auto;padding:0 5cqw 4cqw;scroll-behavior:smooth;scrollbar-width:none}
-.lista h2{font-size:7.6cqw;margin:5cqw 0 3cqw}
-.lista h2:first-child{margin-top:1cqw}
+/* ============ MENÚ ============ */
+.barra-top{height:13cqw;flex:none;background:var(--tarjeta);border-bottom:.25cqw solid var(--linea);display:flex;align-items:center;justify-content:space-between;padding:0 4.4cqw}
+.barra-top .marca{color:var(--tinta);font-size:3.8cqw}
+.barra-top .marca b{background:var(--acento);color:#fff;min-width:7.6cqw;height:7.6cqw;font-size:3.4cqw}
+.chip{border:.25cqw solid var(--linea);border-radius:99px;padding:1.8cqw 3.4cqw;font-size:2.7cqw;font-weight:700;display:flex;gap:1.6cqw;align-items:center;background:var(--fondo)}
+.chip svg{width:3.4cqw;height:3.4cqw;color:var(--acento)}
+.cuerpo{flex:1;display:flex;min-height:0}
+.rail{width:23cqw;flex:none;background:var(--tarjeta);border-right:.25cqw solid var(--linea);overflow-y:auto;scrollbar-width:none;padding:2.4cqw 0}
+.rail button{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:1.6cqw;padding:3cqw 2cqw;font-size:2.55cqw;font-weight:700;color:var(--suave);text-align:center;line-height:1.15}
+.rail .mini{width:13cqw;height:13cqw;border-radius:3.4cqw;background:var(--fondo) center/cover;display:grid;place-items:center;font-weight:800;font-size:5cqw;color:var(--suave);border:.25cqw solid var(--linea)}
+.rail button.on{color:var(--tinta)}
+.rail button.on .mini{border-color:var(--acento);box-shadow:0 0 0 .5cqw var(--acento-suave);color:var(--acento);background-color:var(--acento-suave)}
+.rail button.on::before{content:"";position:absolute;left:0;top:3cqw;bottom:3cqw;width:.9cqw;border-radius:0 1cqw 1cqw 0;background:var(--acento)}
+.lista{flex:1;overflow-y:auto;padding:4.4cqw 4cqw 5cqw;scrollbar-width:none}
+.lista .tit{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3.4cqw}
+.lista .tit h2{font-size:6.8cqw}
+.lista .tit span{font-size:2.7cqw;color:var(--suave);font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
-.prod{background:var(--tarjeta);border-radius:3cqw;overflow:hidden;text-align:left;display:flex;flex-direction:column;border:.3cqw solid var(--linea);position:relative}
-.prod:active{transform:scale(.98)}
-.prod .ft{aspect-ratio:1/1;background:#eae6dc center/cover}
-.prod .sinft{aspect-ratio:1/1;display:grid;place-items:center;background:var(--tinta);color:#fff;padding:4cqw;text-align:center}
-.prod .sinft .d{font-size:16cqw;opacity:.9}
-.combo.sinfoto .tx{padding:6cqw}
-.prod .tx{padding:2.6cqw 3cqw 3cqw;display:flex;flex-direction:column;gap:1cqw;flex:1}
-.prod .nm{font-weight:800;font-size:3.6cqw;line-height:1.1}
-.prod .ds{font-size:2.6cqw;color:var(--suave);line-height:1.3}
-.prod .pr{margin-top:auto;padding-top:1.4cqw;display:flex;justify-content:space-between;align-items:center}
-.prod .pr b{font-size:4.2cqw}
-.mas{width:7.6cqw;height:7.6cqw;border-radius:50%;background:var(--acento);color:#fff;display:grid;place-items:center}
+.prod{background:var(--tarjeta);border-radius:3.6cqw;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:var(--sombra);position:relative}
+.prod .ft{aspect-ratio:4/3;background:var(--acento-suave) center/cover;display:grid;place-items:center;color:color-mix(in srgb,var(--acento) 55%,#fff)}
+.prod .ft svg{width:13cqw;height:13cqw}
+.prod .tx{padding:2.8cqw 3cqw 3cqw;display:flex;flex-direction:column;gap:.9cqw;flex:1}
+.prod .nm{font-weight:800;font-size:3.35cqw;line-height:1.15;letter-spacing:-.015em}
+.prod .ds{font-size:2.45cqw;color:var(--suave);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod .pr{margin-top:auto;padding-top:1.8cqw;display:flex;justify-content:space-between;align-items:center}
+.prod .pr b{font-size:3.9cqw;font-weight:800;letter-spacing:-.02em}
+.prod .pr small{font-size:2.3cqw;color:var(--suave);font-weight:600;margin-right:.6cqw}
+.mas{width:8cqw;height:8cqw;border-radius:50%;background:var(--acento);color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px color-mix(in srgb,var(--acento) 35%,transparent)}
 .mas svg{width:4cqw;height:4cqw}
-.etq{position:absolute;top:2.4cqw;left:2.4cqw;background:var(--acento);color:#fff;font-size:2.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:1cqw 2cqw;border-radius:99px}
-.cant{position:absolute;top:2.4cqw;right:2.4cqw;background:var(--tinta);color:#fff;font-weight:800;font-size:3cqw;min-width:6.4cqw;height:6.4cqw;border-radius:99px;display:grid;place-items:center}
-/* combo ancla: arriba y grande */
-.combo{grid-column:1/-1;flex-direction:row;background:var(--tinta);color:#fff;border-color:var(--tinta)}
-.combo .ft{width:44%;aspect-ratio:auto}
+.etq{position:absolute;top:2.2cqw;left:2.2cqw;background:var(--tarjeta);color:var(--acento);font-size:2.2cqw;font-weight:800;padding:1cqw 2.2cqw;border-radius:99px;box-shadow:0 2px 6px rgba(15,23,42,.12)}
+.cant{position:absolute;top:2.2cqw;right:2.2cqw;background:var(--tinta);color:#fff;font-weight:800;font-size:2.8cqw;min-width:6.4cqw;height:6.4cqw;padding:0 1.6cqw;border-radius:99px;display:grid;place-items:center}
+.combo{grid-column:1/-1;flex-direction:row;min-height:38cqw}
+.combo .ft{width:42%;aspect-ratio:auto}
 .combo .tx{padding:4cqw}
-.combo .nm{font-family:'Bebas Neue';font-size:9cqw;font-weight:400;line-height:.9}
-.combo .ds{color:#cfccc4;font-size:3cqw}
-.combo .vale{font-size:3cqw;color:#cfccc4}.combo .vale s{opacity:.8}
-.combo .pr b{font-size:7cqw}
+.combo .nm{font-size:5.4cqw}
+.combo .ds{font-size:2.8cqw;-webkit-line-clamp:3}
+.ahorro{align-self:flex-start;background:#e8f7ee;color:#16794a;font-size:2.4cqw;font-weight:800;padding:1cqw 2.2cqw;border-radius:99px;margin-top:.8cqw}
+.combo .pr b{font-size:5.4cqw}
+.combo .pr s{font-size:2.6cqw;color:var(--suave);font-weight:600;margin-left:1.4cqw}
 
-/* barra inferior */
-.barra{background:var(--tarjeta);border-top:.3cqw solid var(--linea);padding:3cqw 5cqw 4cqw}
-.meta{font-size:2.9cqw;font-weight:600;margin-bottom:2cqw;display:flex;justify-content:space-between;gap:2cqw}
-.meta.ok{color:var(--acento)}
-.riel{height:1.4cqw;background:var(--linea);border-radius:99px;overflow:hidden;margin-bottom:3cqw}
-.riel i{display:block;height:100%;background:var(--acento);border-radius:99px;transition:width .4s}
-.cta{width:100%;background:var(--acento);color:#fff;border-radius:3cqw;padding:4.4cqw 5cqw;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:4.4cqw}
-.cta:disabled{background:#cfcac0}
+/* barra del pedido */
+.pie-menu{flex:none;background:var(--tarjeta);box-shadow:0 -6px 20px rgba(15,23,42,.07);padding:3cqw 4.4cqw 4.4cqw}
+.meta{display:flex;align-items:center;gap:2.4cqw;font-size:2.7cqw;font-weight:700;margin-bottom:2.6cqw}
+.meta .ico{width:6cqw;height:6cqw;border-radius:50%;background:var(--acento-suave);color:var(--acento);display:grid;place-items:center;flex:none}
+.meta .ico svg{width:3.4cqw;height:3.4cqw}
+.meta .t{flex:1}
+.meta .riel{width:24cqw;height:1.6cqw;background:var(--linea);border-radius:99px;overflow:hidden}
+.meta .riel i{display:block;height:100%;background:var(--acento);border-radius:99px;transition:width .4s}
+.meta.ok .ico{background:#e8f7ee;color:#16794a}.meta.ok{color:#16794a}
+.cta{width:100%;background:var(--acento);color:#fff;border-radius:3.4cqw;padding:0 3cqw 0 5cqw;height:15cqw;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:4cqw;letter-spacing:-.01em}
+.cta:disabled{background:#cbd5e1}
+.cta .tot{background:rgba(255,255,255,.18);border-radius:2.4cqw;padding:2.2cqw 3.4cqw;font-size:4cqw}
 .cta.neg{background:var(--tinta)}
-.cta small{font-weight:600;opacity:.85;font-size:3cqw}
-.sec{width:100%;padding:3.6cqw;font-weight:700;font-size:3.4cqw;color:var(--suave);margin-top:1.6cqw}
+.cta.centro{justify-content:center;padding:0 5cqw}
+.cta .bolsa{display:flex;align-items:center;gap:2.6cqw}
+.cta .bolsa i{font-style:normal;background:#fff;color:var(--acento);border-radius:99px;min-width:6cqw;height:6cqw;display:grid;place-items:center;font-size:3cqw;padding:0 1.4cqw}
+.cta:disabled .bolsa i{color:#94a3b8}
+.sec{width:100%;padding:3.6cqw;font-weight:700;font-size:3.3cqw;color:var(--suave);margin-top:1cqw}
 
-/* hoja (modal desde abajo) */
-.hoja{position:absolute;inset:0;background:rgba(10,10,10,.55);display:none;align-items:flex-end;z-index:5}
+/* hoja de producto */
+.hoja{position:absolute;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;z-index:5}
 .hoja.on{display:flex}
-.hoja .caja{background:var(--fondo);width:100%;max-height:88%;border-radius:5cqw 5cqw 0 0;display:flex;flex-direction:column;overflow:hidden;animation:sube .22s ease-out}
-@keyframes sube{from{transform:translateY(12%);opacity:.4}}
-.hoja .ft{aspect-ratio:16/10;background:#eae6dc center/cover;flex:none}
-.hoja .cuerpo{padding:5cqw;overflow-y:auto}
-.hoja h3{font-size:10cqw}
-.hoja .ds{font-size:3.4cqw;color:var(--suave);margin:2cqw 0 4cqw;line-height:1.35}
-.grupo{margin-bottom:4cqw}
-.grupo h4{font-size:3.2cqw;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1cqw}
-.grupo .nota{font-size:2.8cqw;color:var(--acento);font-weight:700;margin-bottom:2cqw}
-.op{width:100%;display:flex;justify-content:space-between;align-items:center;padding:3.6cqw 4cqw;border:.4cqw solid var(--linea);background:var(--tarjeta);border-radius:2.6cqw;margin-bottom:2cqw;font-size:3.6cqw;font-weight:600}
-.op.on{border-color:var(--tinta);box-shadow:inset 0 0 0 .3cqw var(--tinta)}
-.op .mk{width:5.4cqw;height:5.4cqw;border-radius:1.2cqw;border:.4cqw solid var(--linea);display:grid;place-items:center;margin-right:3cqw}
-.op.on .mk{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.hoja .caja{background:var(--tarjeta);width:100%;max-height:90%;border-radius:6cqw 6cqw 0 0;display:flex;flex-direction:column;overflow:hidden;animation:sube .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes sube{from{transform:translateY(14%);opacity:.5}}
+.hoja .ft{aspect-ratio:16/9;background:var(--acento-suave) center/cover;flex:none;position:relative;display:grid;place-items:center;color:color-mix(in srgb,var(--acento) 55%,#fff)}
+.hoja .ft > svg{width:20cqw;height:20cqw}
+.cerrar{position:absolute;top:4cqw;right:4cqw;width:10cqw;height:10cqw;border-radius:50%;background:var(--tarjeta);display:grid;place-items:center;box-shadow:var(--sombra);color:var(--tinta)}
+.hoja .cerrar svg{width:4.6cqw;height:4.6cqw}
+.hoja .cuerpo-h{padding:5cqw 5.4cqw;overflow-y:auto}
+.hoja h3{font-size:7.4cqw}
+.hoja .ds{font-size:3.2cqw;color:var(--suave);margin:1.8cqw 0 4.4cqw;line-height:1.45}
+.grupo{margin-bottom:4.4cqw}
+.grupo .gh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2.4cqw}
+.grupo h4{font-size:3.4cqw;font-weight:800}
+.grupo .nota{font-size:2.5cqw;font-weight:700;color:var(--acento);background:var(--acento-suave);padding:.9cqw 2.2cqw;border-radius:99px}
+.op{width:100%;display:flex;justify-content:space-between;align-items:center;padding:3.6cqw 4cqw;border:.3cqw solid var(--linea);background:var(--tarjeta);border-radius:3cqw;margin-bottom:2.2cqw;font-size:3.4cqw;font-weight:700}
+.op.on{border-color:var(--acento);background:var(--acento-suave)}
+.op .mk{width:5.6cqw;height:5.6cqw;border-radius:1.4cqw;border:.35cqw solid #cbd5e1;display:grid;place-items:center;margin-right:3.2cqw;color:#fff}
 .op.radio .mk{border-radius:50%}
+.op.on .mk{background:var(--acento);border-color:var(--acento)}
 .op .mk svg{width:3.4cqw;height:3.4cqw}
 .op:not(.on) .mk svg{visibility:hidden}
 .op span{display:flex;align-items:center}
-.pie{display:flex;gap:3cqw;padding:3cqw 5cqw 5cqw;border-top:.3cqw solid var(--linea);background:var(--fondo)}
-.stepper{display:flex;align-items:center;gap:3cqw;background:var(--tarjeta);border:.3cqw solid var(--linea);border-radius:3cqw;padding:0 2cqw}
-.stepper button{width:9cqw;height:9cqw;display:grid;place-items:center}
+.op b{font-weight:700;color:var(--suave);font-size:3.2cqw}
+.op.on b{color:var(--tinta)}
+.pie-h{display:flex;gap:3cqw;padding:3.4cqw 5cqw 5cqw;border-top:.25cqw solid var(--linea)}
+.stepper{display:flex;align-items:center;gap:2cqw;background:var(--fondo);border-radius:3.4cqw;padding:0 1.6cqw}
+.stepper button{width:10cqw;height:10cqw;display:grid;place-items:center;border-radius:50%}
 .stepper svg{width:4.4cqw;height:4.4cqw}
-.stepper b{font-size:5cqw;min-width:5cqw;text-align:center}
-.pie .cta{flex:1}
+.stepper b{font-size:4.6cqw;min-width:5cqw;text-align:center;font-weight:800}
+.pie-h .cta{flex:1;height:auto}
+
+/* encabezado de pantallas */
+.cab{padding:6cqw 5cqw 3cqw;display:flex;align-items:center;gap:3.4cqw}
+.cab h2{font-size:8cqw}
+.cab p{font-size:3.2cqw;color:var(--suave);font-weight:500;margin-top:1cqw}
+.atras{width:11cqw;height:11cqw;flex:none;border-radius:50%;background:var(--tarjeta);box-shadow:var(--sombra);display:grid;place-items:center}
+.atras svg{width:5cqw;height:5cqw}
 
 /* revisión */
-.cab{padding:5cqw 5cqw 2cqw;display:flex;align-items:center;gap:3cqw}
-.cab h2{font-size:10cqw}
-.atras{width:10cqw;height:10cqw;border-radius:50%;border:.3cqw solid var(--linea);display:grid;place-items:center;background:var(--tarjeta)}
-.atras svg{width:5cqw;height:5cqw}
 .lineas{flex:1;overflow-y:auto;padding:2cqw 5cqw}
-.ln{display:flex;gap:3cqw;align-items:center;padding:3.4cqw 0;border-bottom:.3cqw dashed var(--linea)}
-.ln .i{flex:1}
-.ln .n{font-weight:800;font-size:3.8cqw}
-.ln .x{font-size:2.8cqw;color:var(--suave);margin-top:.6cqw}
-.ln .p{font-weight:800;font-size:3.8cqw;min-width:14cqw;text-align:right}
-.ln .stepper{border-radius:99px}
+.lineas .card{background:var(--tarjeta);border-radius:4cqw;box-shadow:var(--sombra);padding:1cqw 4.4cqw}
+.ln{display:flex;gap:3cqw;align-items:center;padding:3.8cqw 0;border-bottom:.25cqw solid var(--linea)}
+.ln:last-child{border-bottom:0}
+.ln .th{width:12cqw;height:12cqw;border-radius:2.6cqw;background:var(--acento-suave) center/cover;flex:none;display:grid;place-items:center;color:var(--acento);font-weight:800;font-size:4.6cqw}
+.ln .i{flex:1;min-width:0}
+.ln .n{font-weight:800;font-size:3.4cqw}
+.ln .x{font-size:2.6cqw;color:var(--suave);margin-top:.6cqw}
+.ln .p{font-weight:800;font-size:3.5cqw;min-width:13cqw;text-align:right}
+.ln .stepper{border-radius:99px;gap:1cqw}
 .ln .stepper button{width:7.4cqw;height:7.4cqw}
-.ln .stepper b{font-size:3.8cqw}
-.ln.regalo .p{color:var(--acento)}
-.tot{display:flex;justify-content:space-between;align-items:baseline;padding:3cqw 0}
-.tot span{font-size:3.6cqw;color:var(--suave);font-weight:600}
-.tot b{font-size:9cqw}
+.ln .stepper svg{width:3.6cqw;height:3.6cqw}
+.ln .stepper b{font-size:3.4cqw}
+.ln.regalo .p{color:#16794a}
+.ln.regalo .th{background:#e8f7ee;color:#16794a}
+.totales{padding:0 0 3cqw}
+.totales div{display:flex;justify-content:space-between;font-size:3cqw;color:var(--suave);font-weight:600;padding:.8cqw 0}
+.totales .g{color:var(--tinta);font-size:4.8cqw;font-weight:800;padding-top:2cqw}
 
-/* upsell */
-#ofertas .cab{flex-direction:column;align-items:flex-start;gap:1cqw;padding-top:7cqw}
-#ofertas .cab p{font-size:3.6cqw;color:var(--suave)}
-.ofs{flex:1;overflow-y:auto;padding:2cqw 5cqw;display:flex;flex-direction:column;gap:3cqw}
-.of{display:flex;background:var(--tarjeta);border:.3cqw solid var(--linea);border-radius:3.4cqw;overflow:hidden;min-height:30cqw}
-.of .ft{width:34%;background:#eae6dc center/cover;flex:none}
-.of .sinft{width:34%;flex:none;background:var(--tinta);color:#fff;display:grid;place-items:center;font-size:12cqw}
-.of .tx{padding:3.6cqw;display:flex;flex-direction:column;gap:1.4cqw;flex:1}
-.of .tt{font-weight:800;font-size:4cqw;line-height:1.15}
-.of .ds{font-size:2.9cqw;color:var(--suave);line-height:1.3}
-.of .vs{display:flex;gap:2cqw;margin-top:1cqw}
-.of .vs button{font-size:2.8cqw;font-weight:700;border:.3cqw solid var(--linea);border-radius:99px;padding:1.4cqw 3cqw}
+/* ¿algo más? */
+.ofs{flex:1;overflow-y:auto;padding:1cqw 5cqw;display:flex;flex-direction:column;gap:3.2cqw}
+.of{display:flex;background:var(--tarjeta);border-radius:4cqw;overflow:hidden;box-shadow:var(--sombra);border:.35cqw solid transparent}
+.of .ft{width:32%;background:var(--acento-suave) center/cover;flex:none;display:grid;place-items:center;color:color-mix(in srgb,var(--acento) 55%,#fff)}
+.of .ft svg{width:12cqw;height:12cqw}
+.of .tx{padding:4cqw;display:flex;flex-direction:column;gap:1.4cqw;flex:1}
+.of .tt{font-weight:800;font-size:3.9cqw;line-height:1.2;letter-spacing:-.015em}
+.of .ds{font-size:2.8cqw;color:var(--suave);line-height:1.35}
+.of .vs{display:flex;gap:2cqw;margin-top:.6cqw}
+.of .vs button{font-size:2.7cqw;font-weight:700;border:.3cqw solid var(--linea);border-radius:99px;padding:1.4cqw 3.2cqw}
 .of .vs button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-.of .add{margin-top:auto;align-self:flex-start;background:var(--acento);color:#fff;font-weight:800;font-size:3.6cqw;padding:2.6cqw 4.4cqw;border-radius:99px}
-.of.hecho{border-color:var(--acento)}
-.of.hecho .add{background:var(--tinta)}
+.of .add{margin-top:1.8cqw;align-self:flex-start;background:var(--acento);color:#fff;font-weight:800;font-size:3.3cqw;padding:2.8cqw 4.6cqw;border-radius:99px;display:flex;gap:1.6cqw;align-items:center}
+.of .add svg{width:3.4cqw;height:3.4cqw}
+.of.hecho{border-color:#16794a}
+.of.hecho .add{background:#e8f7ee;color:#16794a}
+.pie{flex:none;background:var(--tarjeta);box-shadow:0 -6px 20px rgba(15,23,42,.07);padding:3.4cqw 5cqw 4.6cqw}
+.pie .fila{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3cqw}
+.pie .fila span{font-size:3.2cqw;color:var(--suave);font-weight:600}
+.pie .fila b{font-size:6.4cqw;font-weight:800;letter-spacing:-.03em}
 
 /* pago */
-.pagos{flex:1;padding:4cqw 5cqw;display:flex;flex-direction:column;gap:4cqw;justify-content:center}
-.pago{background:var(--tarjeta);border:.4cqw solid var(--linea);border-radius:4cqw;padding:7cqw 6cqw;display:flex;gap:5cqw;align-items:center;text-align:left}
-.pago svg{width:13cqw;height:13cqw;flex:none}
-.pago .d{font-size:9cqw}
-.pago small{display:block;font-size:3cqw;color:var(--suave);margin-top:1cqw}
-.pago.prin{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-.pago.prin small{color:#bdbab2}
-.centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6cqw;gap:4cqw}
-.centro .monto{font-size:20cqw}
-.centro p{font-size:3.8cqw;color:var(--suave);max-width:70cqw;line-height:1.4}
-.term{width:34cqw;height:34cqw;border-radius:6cqw;background:var(--tinta);display:grid;place-items:center;color:#fff;position:relative}
-.term svg{width:16cqw;height:16cqw}
-.term::after{content:'';position:absolute;inset:-3cqw;border:.6cqw solid var(--acento);border-radius:8cqw;animation:onda 1.6s ease-out infinite}
-@keyframes onda{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
-.pin{display:flex;gap:2cqw;justify-content:center}
-.pin i{width:4cqw;height:4cqw;border-radius:50%;border:.4cqw solid var(--tinta)}
+.pagos{flex:1;padding:2cqw 5cqw 6cqw;display:flex;flex-direction:column;gap:3.6cqw;justify-content:center}
+.resumen{background:var(--tarjeta);border-radius:4cqw;box-shadow:var(--sombra);padding:5cqw;display:flex;justify-content:space-between;align-items:center;margin-bottom:2cqw}
+.resumen span{font-size:3.2cqw;color:var(--suave);font-weight:600}
+.resumen b{font-size:9cqw;font-weight:800;letter-spacing:-.04em}
+.pago{background:var(--tarjeta);border:.4cqw solid var(--linea);border-radius:4.4cqw;padding:6cqw 5.4cqw;display:flex;gap:4.4cqw;align-items:center;text-align:left;box-shadow:var(--sombra)}
+.pago .ic{width:16cqw;height:16cqw;border-radius:4cqw;background:var(--acento-suave);color:var(--acento);display:grid;place-items:center;flex:none}
+.pago .ic svg{width:9cqw;height:9cqw}
+.pago strong{display:block;font-size:5.6cqw;font-weight:800;letter-spacing:-.025em}
+.pago small{display:block;font-size:2.9cqw;color:var(--suave);margin-top:.8cqw;font-weight:500}
+.pago .fl{margin-left:auto;color:#cbd5e1}.pago .fl svg{width:5cqw;height:5cqw}
+.pago.prin{border-color:var(--acento)}
+.centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6cqw;gap:3.6cqw}
+.centro .monto{font-size:16cqw;font-weight:800;letter-spacing:-.05em}
+.centro p{font-size:3.6cqw;color:var(--suave);max-width:72cqw;line-height:1.45;font-weight:500}
+.term{width:30cqw;height:30cqw;border-radius:50%;background:var(--acento-suave);display:grid;place-items:center;color:var(--acento);position:relative;margin-bottom:2cqw}
+.term svg{width:14cqw;height:14cqw}
+.term::after{content:'';position:absolute;inset:-3cqw;border:.5cqw solid var(--acento);border-radius:50%;animation:onda 1.8s ease-out infinite}
+@keyframes onda{from{opacity:.8;transform:scale(.85)}to{opacity:0;transform:scale(1.2)}}
+.personal{margin-top:4cqw;background:var(--tarjeta);border-radius:4cqw;box-shadow:var(--sombra);padding:4cqw 5cqw;display:flex;flex-direction:column;align-items:center;gap:3cqw}
+.personal .lb{font-size:2.6cqw;text-transform:uppercase;letter-spacing:.12em;color:var(--suave);font-weight:800}
+.pin{display:flex;gap:2.4cqw;justify-content:center}
+.pin i{width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--linea)}
 .pin i.f{background:var(--tinta)}
-.tecl{display:grid;grid-template-columns:repeat(3,18cqw);gap:2.4cqw}
-.tecl button{height:13cqw;border-radius:3cqw;background:var(--tarjeta);border:.3cqw solid var(--linea);font-size:6cqw;font-weight:700}
-.personal{font-size:2.8cqw;text-transform:uppercase;letter-spacing:.12em;color:var(--suave);font-weight:700}
+.tecl{display:grid;grid-template-columns:repeat(3,17cqw);gap:2cqw}
+.tecl button{height:11cqw;border-radius:2.6cqw;background:var(--fondo);font-size:5cqw;font-weight:700}
 
 /* turno */
 #turno{background:var(--acento);color:#fff}
 #turno .centro p{color:#fff;opacity:.9}
-#turno .num{font-size:52cqw;line-height:.8}
-#turno .lbl{font-size:4cqw;letter-spacing:.3em;font-weight:700}
-#turno .aviso{background:rgba(0,0,0,.18);padding:3cqw 5cqw;border-radius:99px;font-size:3.4cqw;font-weight:700}
-#turno .cta{background:#fff;color:var(--acento);justify-content:center}
+#turno .ok{width:16cqw;height:16cqw;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+#turno .ok svg{width:9cqw;height:9cqw}
+#turno .lbl{font-size:3.2cqw;letter-spacing:.24em;font-weight:800;opacity:.85;margin-top:3cqw}
+#turno .numero{font-size:46cqw;line-height:.85;font-weight:800;letter-spacing:-.06em}
+#turno .aviso{background:#fff;color:var(--acento);padding:2.8cqw 5cqw;border-radius:99px;font-size:3.3cqw;font-weight:800}
+#turno .listo{background:rgba(0,0,0,.18);color:#fff;border-radius:99px;padding:3.6cqw 8cqw;font-weight:800;font-size:3.6cqw;margin-top:5cqw}
 
 /* ¿sigues ahí? */
-.alerta{position:absolute;inset:0;background:rgba(10,10,10,.7);display:none;align-items:center;justify-content:center;z-index:9}
+.alerta{position:absolute;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:9}
 .alerta.on{display:flex}
-.alerta .caja{background:var(--fondo);border-radius:5cqw;padding:8cqw 7cqw;width:78%;text-align:center}
-.alerta h3{font-size:11cqw;margin-bottom:2cqw}
-.alerta p{color:var(--suave);font-size:3.6cqw;margin-bottom:6cqw}
-.alerta .seg{font-size:16cqw;color:var(--acento)}
+.alerta .caja{background:var(--tarjeta);border-radius:6cqw;padding:8cqw 7cqw 6cqw;width:80%;text-align:center}
+.alerta h3{font-size:8cqw;margin-bottom:2cqw}
+.alerta p{color:var(--suave);font-size:3.4cqw;font-weight:500}
+.alerta .seg{font-size:18cqw;font-weight:800;color:var(--acento);margin:2cqw 0 5cqw;letter-spacing:-.04em}
 
 /* ticket impreso (80 mm) */
 #ticket{display:none}
@@ -213,111 +259,127 @@ svg{display:block}
   <!-- 0 · PORTADA -->
   <section class="pant on" id="portada">
     <div class="foto" id="portadaFoto"></div><div class="velo"></div>
-    <div class="cont">
-      <div class="sello"><b class="d" data-marca="corto"></b><span class="d" data-marca="linea">KIOSKITO</span></div>
-      <h1 class="d">Pide aquí.<br>Sin fila.</h1>
-      <p>Tócale, escoge y paga. Te llamamos por tu número.</p>
+    <div class="arriba">
+      <div class="marca" id="marcaPortada"><b data-marca="corto"></b><span data-marca="linea">KIOSKITO</span></div>
+      <div class="idioma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="hora"></span></div>
+    </div>
+    <div class="abajo">
+      <h1>Ordena aquí,<br>sin fila.</h1>
+      <p class="sub">Elige, paga y recoge con tu número. Así de fácil.</p>
       <div class="donde">
-        <button data-donde="aqui" class="pulso">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 10h18M5 10v10M19 10v10M8 10V6a4 4 0 0 1 8 0v4"/></svg>
-          <span class="d">Para comer aquí</span><small>Te lo llevamos a la mesa</small></button>
-        <button data-donde="llevar" class="pulso">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-          <span class="d">Para llevar</span><small>Va sellado en su bolsa</small></button>
+        <button data-donde="aqui">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/></svg></span>
+          <span><strong>Comer aquí</strong><small>Te lo llevamos a la mesa</small></span></button>
+        <button data-donde="llevar">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 12.2a1 1 0 0 1-1 .8H7.3a1 1 0 0 1-1-.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+          <span><strong>Para llevar</strong><small>Va listo en su bolsa</small></span></button>
+      </div>
+      <div class="pagos-ok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Tarjeta
+        <span style="opacity:.5">·</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6M11.5 7a8 8 0 0 1 0 10M15 5a11 11 0 0 1 0 14"/></svg>Sin contacto
+        <span style="opacity:.5">·</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Efectivo
       </div>
     </div>
   </section>
 
   <!-- 1 · MENÚ -->
   <section class="pant" id="menu">
-    <div class="top">
-      <div class="sello"><b class="d" data-marca="corto"></b><span class="d" data-marca="linea">KIOSKITO</span></div>
-      <button class="chip" id="cambiarDonde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span id="dondeTxt">Para comer aquí</span></button>
+    <div class="barra-top">
+      <div class="marca"><b data-marca="corto"></b><span data-marca="linea">KIOSKITO</span></div>
+      <button class="chip" id="cambiarDonde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span id="dondeTxt">Comer aquí</span></button>
     </div>
-    <nav class="cats" id="cats"></nav>
-    <div class="lista" id="lista"></div>
-    <div class="barra">
+    <div class="cuerpo">
+      <nav class="rail" id="cats"></nav>
+      <div class="lista" id="lista"></div>
+    </div>
+    <div class="pie-menu">
       <div class="meta" id="meta"></div>
-      <div class="riel"><i id="riel"></i></div>
-      <button class="cta" id="verPedido" disabled><span>Ver mi pedido</span><span id="ctaTotal">$0</span></button>
+      <button class="cta" id="verPedido" disabled><span class="bolsa"><i id="ctaN">0</i><span>Ver mi pedido</span></span><span class="tot num" id="ctaTotal">$0</span></button>
     </div>
   </section>
 
   <!-- 2 · REVISIÓN -->
   <section class="pant" id="revision">
-    <div class="cab"><button class="atras" data-ir="menu" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="d">Tu pedido</h2></div>
-    <div class="lineas" id="lineas"></div>
-    <div class="barra">
-      <div class="tot"><span>Total</span><b class="d" id="revTotal">$0</b></div>
-      <button class="cta" id="aPagar"><span>Continuar</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="cab"><button class="atras" data-ir="menu" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 class="d">Tu pedido</h2><p id="revDonde"></p></div></div>
+    <div class="lineas"><div class="card" id="lineas"></div></div>
+    <div class="pie">
+      <div class="totales"><div class="g"><span>Total</span><span class="num" id="revTotal">$0</span></div></div>
+      <button class="cta centro" id="aPagar">Continuar</button>
       <button class="sec" data-ir="menu">Agregar algo más</button>
     </div>
   </section>
 
-  <!-- 3 · ¿ALGO MÁS? (upsell antes de pagar) -->
+  <!-- 3 · ¿ALGO MÁS? -->
   <section class="pant" id="ofertas">
-    <div class="cab"><h2 class="d">Antes de pagar</h2><p>Lo que más se pide con lo que llevas.</p></div>
+    <div class="cab"><div><h2 class="d">¿Algo más?</h2><p>Lo que más se pide con lo que llevas.</p></div></div>
     <div class="ofs" id="ofs"></div>
-    <div class="barra">
-      <div class="tot"><span>Total</span><b class="d" id="ofTotal">$0</b></div>
-      <button class="cta neg" id="ofPagar"><span>Ir a pagar</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="pie">
+      <div class="fila"><span>Total</span><b class="num" id="ofTotal">$0</b></div>
+      <button class="cta neg centro" id="ofPagar"><span>No, gracias. Ir a pagar</span></button>
     </div>
   </section>
 
   <!-- 4 · PAGO -->
   <section class="pant" id="pago">
-    <div class="cab"><button class="atras" data-ir="revision" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="d">¿Cómo pagas?</h2></div>
+    <div class="cab"><button class="atras" data-ir="revision" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="d">¿Cómo quieres pagar?</h2></div>
     <div class="pagos">
-      <div class="tot" style="padding:0 1cqw"><span>Total a pagar</span><b class="d" id="pagoTotal">$0</b></div>
+      <div class="resumen"><span>Total a pagar</span><b class="num" id="pagoTotal">$0</b></div>
       <button class="pago prin" data-pago="tarjeta">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="36" height="26" rx="4"/><path d="M6 19h36M12 30h8"/></svg>
-        <div><span class="d">Tarjeta</span><small>Débito o crédito, en la terminal de al lado</small></div></button>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+        <span><strong>Tarjeta</strong><small>Débito, crédito o sin contacto, en la terminal de al lado</small></span>
+        <span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>
       <button class="pago" data-pago="caja">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="38" height="22" rx="3"/><circle cx="24" cy="24" r="5"/><path d="M11 19v10M37 19v10"/></svg>
-        <div><span class="d">Efectivo</span><small>Imprimes tu ticket y pagas en barra</small></div></button>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg></span>
+        <span><strong>Efectivo</strong><small>Toma tu ticket y paga en barra</small></span>
+        <span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>
     </div>
   </section>
 
   <!-- 5 · TERMINAL -->
   <section class="pant" id="terminal">
-    <div class="cab"><button class="atras" data-ir="pago" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="cab"><button class="atras" data-ir="pago" aria-label="Regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <div class="centro">
-      <div class="term"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 14a14 14 0 0 1 0 20M24 9a21 21 0 0 1 0 30M12 19a7 7 0 0 1 0 10"/></svg></div>
-      <div class="d monto" id="termMonto">$0</div>
+      <div class="term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6M11.5 7a8 8 0 0 1 0 10M15 5a11 11 0 0 1 0 14"/></svg></div>
+      <div class="monto num" id="termMonto">$0</div>
       <p>Acerca o inserta tu tarjeta en la terminal de al lado.</p>
-      <div style="margin-top:4cqw" class="personal">Personal: confirma el cobro</div>
-      <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
-      <div class="tecl" id="tecl"></div>
+      <div class="personal">
+        <span class="lb">Personal · confirma el cobro</span>
+        <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
+        <div class="tecl" id="tecl"></div>
+      </div>
     </div>
   </section>
 
   <!-- 6 · TURNO -->
   <section class="pant" id="turno">
     <div class="centro">
+      <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
       <div class="lbl">TU NÚMERO</div>
-      <div class="d num" id="turnoNum">00</div>
+      <div class="numero num" id="turnoNum">00</div>
       <div class="aviso" id="turnoAviso">Toma tu ticket</div>
       <p id="turnoTexto">Te llamamos cuando esté listo.</p>
-      <button class="cta" id="otro" style="width:auto;padding:4cqw 9cqw;margin-top:4cqw">Listo <span id="cuenta" style="opacity:.6;margin-left:2cqw"></span></button>
+      <button class="listo" id="otro">Listo <span id="cuenta" style="opacity:.6;margin-left:1.6cqw"></span></button>
     </div>
   </section>
 
   <!-- hoja de producto -->
   <div class="hoja" id="hoja"><div class="caja">
-    <div class="ft" id="hFoto"></div>
-    <div class="cuerpo">
+    <div class="ft" id="hFoto"><button class="cerrar" id="hCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cuerpo-h">
       <h3 class="d" id="hNom"></h3><p class="ds" id="hDesc"></p>
       <div id="hOpc"></div>
     </div>
-    <div class="pie">
+    <div class="pie-h">
       <div class="stepper"><button id="hMenos" aria-label="Menos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><b id="hCant">1</b><button id="hMas" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
-      <button class="cta" id="hAgregar"><span>Agregar</span><span id="hPrecio"></span></button>
+      <button class="cta" id="hAgregar"><span>Agregar</span><span class="tot num" id="hPrecio"></span></button>
     </div>
   </div></div>
 
   <div class="alerta" id="alerta"><div class="caja">
-    <h3 class="d">¿Sigues ahí?</h3><p>Tu pedido se borra en</p><div class="d seg" id="alertaSeg">15</div>
-    <button class="cta" id="sigo" style="justify-content:center;margin-top:5cqw">Sigo pidiendo</button>
+    <h3 class="d">¿Sigues ahí?</h3><p>Tu pedido se borra en</p><div class="seg num" id="alertaSeg">15</div>
+    <button class="cta centro" id="sigo">Sigo pidiendo</button>
   </div></div>
 </div>
 
@@ -331,6 +393,9 @@ const dinero = M.dinero, ICO = {
   mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   menos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  regalo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg>',
+  // ilustración de platillo cuando el producto aún no tiene foto
+  plato:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32a16 16 0 0 1 32 0z"/><path d="M5 36h38M24 16v-3M21 13h6"/></svg>',
 };
 const params = new URLSearchParams(location.search);
 const IMPRIMIR = !params.has('noimprimir') && localStorage.getItem('kioskito:imprimir') !== 'no';
@@ -339,17 +404,21 @@ const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 // tema del cliente
-for (const [k, v] of Object.entries(C.tema)) document.documentElement.style.setProperty('--' + k, v);
-$$('[data-marca]').forEach(el => el.textContent = C.marca[el.dataset.marca]);
-if (C.portada) $('#portadaFoto').style.backgroundImage = `url(${C.portada})`; // ruta completa o foto subida (data:)
+for (const [k, v] of Object.entries(C.tema || {})) document.documentElement.style.setProperty('--' + k, v);
+$$('[data-marca]').forEach(el => el.textContent = C.marca[el.dataset.marca] || '');
+if (C.portada) { $('#portadaFoto').style.backgroundImage = `url(${C.portada})`; $('#portada').classList.add('confoto'); }
 const foto = f => window.kioskitoFoto(C, f);
+const reloj0 = () => $('#hora').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+reloj0(); setInterval(reloj0, 30000);
 
 let carrito = M.crearCarrito(C), donde = 'aqui', inicio = 0, vistos = new Set(), pago = null;
+let catActiva = C.categorias[0] && C.categorias[0].id;
 const prod = Object.fromEntries(C.productos.map(p => [p.id, p]));
+const textoDonde = () => donde === 'aqui' ? 'Comer aquí' : 'Para llevar';
 
 function ir(id) {
   $$('.pant').forEach(p => p.classList.toggle('on', p.id === id));
-  if (id === 'menu') pintarMenu();
+  if (id === 'menu') { pintarCats(); pintarMenu(); }
   if (id === 'revision') pintarRevision();
   if (id === 'pago') $('#pagoTotal').textContent = dinero(carrito.subtotal());
   tocar();
@@ -359,64 +428,56 @@ $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
 // ---------- PORTADA
 $$('[data-donde]').forEach(b => b.onclick = () => {
   donde = b.dataset.donde; inicio = Date.now();
-  $('#dondeTxt').textContent = donde === 'aqui' ? 'Para comer aquí' : 'Para llevar';
-  pintarCats(); ir('menu');
+  $('#dondeTxt').textContent = textoDonde(); ir('menu');
 });
-$('#cambiarDonde').onclick = () => {
-  donde = donde === 'aqui' ? 'llevar' : 'aqui';
-  $('#dondeTxt').textContent = donde === 'aqui' ? 'Para comer aquí' : 'Para llevar';
-};
+$('#cambiarDonde').onclick = () => { donde = donde === 'aqui' ? 'llevar' : 'aqui'; $('#dondeTxt').textContent = textoDonde(); };
 
-// ---------- MENÚ
+// ---------- MENÚ (una categoría a la vez, como los kioscos de cadena)
 function pintarCats() {
-  $('#cats').innerHTML = C.categorias.map((c, i) => `<button class="${i ? '' : 'on'}" data-cat="${c.id}">${c.nombre}</button>`).join('');
-  $$('#cats button').forEach(b => b.onclick = () => {
-    const h = $('#h-' + b.dataset.cat); $('#lista').scrollTo({ top: h.offsetTop - $('#lista').offsetTop - 8 });
-  });
-  $('#lista').onscroll = () => {
-    const y = $('#lista').scrollTop + $('#lista').offsetTop + 40;
-    let act = C.categorias[0].id;
-    for (const c of C.categorias) { const h = $('#h-' + c.id); if (h && h.offsetTop <= y) act = c.id; }
-    $$('#cats button').forEach(b => b.classList.toggle('on', b.dataset.cat === act));
-  };
+  $('#cats').innerHTML = C.categorias.map(c => {
+    const conFoto = C.productos.find(p => p.cat === c.id && p.foto);
+    const mini = conFoto ? `<span class="mini" style="background-image:${foto(conFoto.foto)}"></span>` : `<span class="mini">${c.nombre[0]}</span>`;
+    return `<button class="${c.id === catActiva ? 'on' : ''}" data-cat="${c.id}">${mini}${c.nombre}</button>`;
+  }).join('');
+  $$('#cats button').forEach(b => b.onclick = () => { catActiva = b.dataset.cat; pintarCats(); pintarMenu(); $('#lista').scrollTop = 0; });
+}
+function imagen(p, clase = 'ft') {
+  return `<div class="${clase}" style="${p.foto ? `background-image:${foto(p.foto)}` : ''}">${p.foto ? '' : ICO.plato}</div>`;
 }
 function tarjeta(p) {
   const n = carrito.cuenta(p.id);
-  // sin foto: monograma con la inicial (la foto real se pone en el config del restaurante)
-  const img = p.foto ? `<div class="ft" style="background-image:${foto(p.foto)}"></div>` : `<div class="sinft"><span class="d">${p.nombre[0]}</span></div>`;
-  if (p.contiene) return `<button class="prod combo${p.foto ? '' : ' sinfoto'}" data-p="${p.id}">${p.foto ? img : ''}<div class="tx">
-      <span class="etq" style="position:static;align-self:flex-start;margin-bottom:1cqw">El combo de la casa</span>
+  const badge = n ? `<span class="cant">${n}</span>` : '';
+  if (p.contiene) return `<button class="prod combo" data-p="${p.id}">${imagen(p)}<div class="tx">
       <span class="nm">${p.nombre}</span><span class="ds">${p.desc}</span>
-      ${p.vale ? `<span class="vale">Suelto vale <s>${dinero(p.vale)}</s> · ahorras ${dinero(p.vale - p.precio)}</span>` : ''}
-      <span class="pr"><b>${dinero(p.precio)}</b><span class="mas">${ICO.mas}</span></span></div>
-      ${n ? `<span class="cant">${n}</span>` : ''}</button>`;
+      ${p.vale ? `<span class="ahorro">Ahorras ${dinero(p.vale - p.precio)}</span>` : ''}
+      <span class="pr"><span><b class="num">${dinero(p.precio)}</b>${p.vale ? `<s class="num">${dinero(p.vale)}</s>` : ''}</span><span class="mas">${ICO.mas}</span></span></div>${badge}</button>`;
   const desde = p.variantes ? Math.min(...p.variantes.opciones.map(o => o.precio)) : p.precio;
-  return `<button class="prod" data-p="${p.id}">${img}
-    ${p.etiqueta ? `<span class="etq">${p.etiqueta}</span>` : ''}${n ? `<span class="cant">${n}</span>` : ''}
-    <div class="tx"><span class="nm">${p.nombre}</span><span class="ds">${p.desc}</span>
-    <span class="pr"><b>${p.variantes && p.variantes.opciones.some(o => o.precio !== desde) ? 'desde ' : ''}${dinero(desde)}</b><span class="mas">${ICO.mas}</span></span></div></button>`;
+  const varia = p.variantes && p.variantes.opciones.some(o => o.precio !== desde);
+  return `<button class="prod" data-p="${p.id}">${imagen(p)}
+    ${p.etiqueta ? `<span class="etq">${p.etiqueta}</span>` : ''}${badge}
+    <div class="tx"><span class="nm">${p.nombre}</span><span class="ds">${p.desc || ''}</span>
+    <span class="pr"><span>${varia ? '<small>desde</small>' : ''}<b class="num">${dinero(desde)}</b></span><span class="mas">${ICO.mas}</span></span></div></button>`;
 }
 function pintarMenu() {
-  const y = $('#lista').scrollTop;
-  $('#lista').innerHTML = C.categorias.map(c => {
-    const ps = C.productos.filter(p => p.cat === c.id);
-    return `<h2 class="d" id="h-${c.id}">${c.nombre}</h2><div class="grid">${ps.map(tarjeta).join('')}</div>`;
-  }).join('');
-  $('#lista').scrollTop = y;
+  const c = C.categorias.find(x => x.id === catActiva) || C.categorias[0];
+  if (!c) return;
+  const ps = C.productos.filter(p => p.cat === c.id);
+  $('#lista').innerHTML = `<div class="tit"><h2 class="d">${c.nombre}</h2><span>${ps.length} ${ps.length === 1 ? 'opción' : 'opciones'}</span></div>
+    <div class="grid">${ps.map(tarjeta).join('')}</div>`;
   $$('#lista [data-p]').forEach(b => b.onclick = () => abrir(b.dataset.p));
   pintarBarra();
 }
 function pintarBarra() {
   const u = carrito.revisarUmbral(), st = carrito.subtotal(), n = carrito.piezas();
-  $('#ctaTotal').textContent = dinero(st);
+  $('#ctaTotal').textContent = dinero(st); $('#ctaN').textContent = n;
   $('#verPedido').disabled = !n;
-  $('#verPedido span').textContent = n ? `Ver mi pedido · ${n}` : 'Ver mi pedido';
   if (u.activo) {
+    $('#meta').style.display = '';
     $('#meta').className = 'meta' + (u.logrado ? ' ok' : '');
-    $('#meta').innerHTML = u.logrado ? `<span>Ganaste: ${u.texto.toLowerCase()}</span><span>${ICO.ok.replace('<svg', '<svg width="18" height="18"')}</span>`
-      : `<span>Te faltan ${dinero(u.faltan)} para: ${u.texto.toLowerCase()}</span>`;
-    $('#riel').style.width = Math.min(100, st / u.monto * 100) + '%';
-  }
+    $('#meta').innerHTML = `<span class="ico">${u.logrado ? ICO.ok : ICO.regalo}</span>
+      <span class="t">${u.logrado ? `¡Listo! ${u.texto} incluido` : `Te faltan <span class="num">${dinero(u.faltan)}</span> para: ${u.texto.toLowerCase()}`}</span>
+      <span class="riel"><i style="width:${Math.min(100, st / u.monto * 100)}%"></i></span>`;
+  } else $('#meta').style.display = 'none';
 }
 $('#verPedido').onclick = () => ir('revision');
 
@@ -425,21 +486,22 @@ let sel = null;
 function abrir(id) {
   const p = prod[id];
   sel = { p, cant: 1, variante: p.variantes ? p.variantes.opciones[0].id : null, extras: new Set() };
-  $('#hFoto').style.display = p.foto ? '' : 'none';
-  $('#hFoto').style.backgroundImage = foto(p.foto);
-  $('#hNom').textContent = p.nombre; $('#hDesc').textContent = p.desc;
+  const f = $('#hFoto'); f.style.backgroundImage = p.foto ? foto(p.foto) : '';
+  [...f.children].filter(x => x.tagName.toLowerCase() === 'svg').forEach(x => x.remove()); // quita la ilustración anterior
+  if (!p.foto) f.insertAdjacentHTML('beforeend', ICO.plato);
+  $('#hNom').textContent = p.nombre; $('#hDesc').textContent = p.desc || '';
   let h = '';
-  if (p.variantes) h += `<div class="grupo"><h4>${p.variantes.titulo}</h4>${p.variantes.opciones.map(o =>
-    `<button class="op radio" data-v="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b>${dinero(o.precio)}</b></button>`).join('')}</div>`;
-  for (const g of p.extras || []) { const G = C.extras[g];
-    h += `<div class="grupo"><h4>${G.titulo}</h4>${G.nota ? `<div class="nota">${G.nota}</div>` : ''}${G.opciones.map(o =>
-      `<button class="op" data-x="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b>+${dinero(o.precio)}</b></button>`).join('')}</div>`; }
+  if (p.variantes) h += `<div class="grupo"><div class="gh"><h4>${p.variantes.titulo}</h4></div>${p.variantes.opciones.map(o =>
+    `<button class="op radio" data-v="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b class="num">${dinero(o.precio)}</b></button>`).join('')}</div>`;
+  for (const g of p.extras || []) { const G = C.extras[g]; if (!G) continue;
+    h += `<div class="grupo"><div class="gh"><h4>${G.titulo}</h4>${G.nota ? `<span class="nota">${G.nota}</span>` : ''}</div>${G.opciones.map(o =>
+      `<button class="op" data-x="${o.id}"><span><i class="mk">${ICO.ok}</i>${o.nombre}</span><b class="num">+${dinero(o.precio)}</b></button>`).join('')}</div>`; }
   $('#hOpc').innerHTML = h;
   $$('#hOpc [data-v]').forEach(b => b.onclick = () => { sel.variante = b.dataset.v; pintarHoja(); });
   $$('#hOpc [data-x]').forEach(b => b.onclick = () => { sel.extras.has(b.dataset.x) ? sel.extras.delete(b.dataset.x) : sel.extras.add(b.dataset.x); pintarHoja(); });
   pintarHoja(); $('#hoja').classList.add('on'); tocar();
 }
-function extrasSel() { return (sel.p.extras || []).flatMap(g => C.extras[g].opciones.filter(o => sel.extras.has(o.id))); }
+function extrasSel() { return (sel.p.extras || []).flatMap(g => C.extras[g] ? C.extras[g].opciones.filter(o => sel.extras.has(o.id)) : []); }
 function pintarHoja() {
   $$('#hOpc [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === sel.variante));
   $$('#hOpc [data-x]').forEach(b => b.classList.toggle('on', sel.extras.has(b.dataset.x)));
@@ -451,19 +513,26 @@ $('#hMenos').onclick = () => { sel.cant = Math.max(1, sel.cant - 1); pintarHoja(
 $('#hMas').onclick = () => { sel.cant = Math.min(20, sel.cant + 1); pintarHoja(); };
 $('#hAgregar').onclick = () => {
   carrito.agregar(sel.p.id, { cant: sel.cant, variante: sel.variante, extras: extrasSel() });
-  $('#hoja').classList.remove('on'); pintarMenu();
+  $('#hoja').classList.remove('on'); pintarCats(); pintarMenu();
 };
+$('#hCerrar').onclick = () => $('#hoja').classList.remove('on');
 $('#hoja').onclick = e => { if (e.target.id === 'hoja') $('#hoja').classList.remove('on'); };
 
 // ---------- REVISIÓN
 function pintarRevision() {
   const ls = carrito.lineas;
   if (!ls.length) return ir('menu');
-  $('#lineas').innerHTML = ls.map(l => `<div class="ln${l.regalo ? ' regalo' : ''}">
-    <div class="i"><div class="n">${l.regalo ? '' : l.cant + ' × '}${l.nombre}</div>
+  $('#revDonde').textContent = textoDonde() + ' · ' + carrito.piezas() + (carrito.piezas() === 1 ? ' producto' : ' productos');
+  $('#lineas').innerHTML = ls.map(l => {
+    const p = prod[l.id];
+    const th = l.regalo ? `<span class="th">${ICO.regalo.replace('<svg', '<svg width="22" height="22"')}</span>`
+      : `<span class="th" style="${p && p.foto ? `background-image:${foto(p.foto)}` : ''}">${p && p.foto ? '' : l.nombre[0]}</span>`;
+    return `<div class="ln${l.regalo ? ' regalo' : ''}">${th}
+    <div class="i"><div class="n">${l.nombre}</div>
       <div class="x">${[l.variante, ...l.extras.map(e => '+ ' + e.nombre)].filter(Boolean).join(' · ') || (l.regalo ? 'Regalo de la casa' : '')}</div></div>
     ${l.regalo ? '' : `<div class="stepper"><button data-k="${l.key}" data-d="-1">${ICO.menos}</button><b>${l.cant}</b><button data-k="${l.key}" data-d="1">${ICO.mas}</button></div>`}
-    <div class="p">${l.regalo ? 'Gratis' : dinero(l.unit * l.cant)}</div></div>`).join('');
+    <div class="p num">${l.regalo ? 'Gratis' : dinero(l.unit * l.cant)}</div></div>`;
+  }).join('');
   $$('#lineas [data-k]').forEach(b => b.onclick = () => { carrito.cambiar(+b.dataset.k, +b.dataset.d); pintarRevision(); tocar(); });
   $('#revTotal').textContent = dinero(carrito.subtotal());
 }
@@ -478,10 +547,10 @@ $('#aPagar').onclick = () => {
 let ofertas = [];
 function pintarOfertas() {
   $('#ofs').innerHTML = ofertas.map((o, i) => `<div class="of${o.hecho ? ' hecho' : ''}">
-    ${o.foto ? `<div class="ft" style="background-image:${foto(o.foto)}"></div>` : `<div class="sinft d">${(prod[o.id] ? prod[o.id].nombre : o.titulo.replace(/^[^A-Za-zÁÉÍÓÚÑ]+/, ''))[0] || '+'}</div>`}
+    <div class="ft" style="${o.foto ? `background-image:${foto(o.foto)}` : ''}">${o.foto ? '' : ICO.plato}</div>
     <div class="tx"><div class="tt">${o.titulo}</div><div class="ds">${o.texto}</div>
     ${o.variantes && !o.hecho ? `<div class="vs">${o.variantes.opciones.map(v => `<button data-i="${i}" data-v="${v.id}" class="${(o.elegida || o.variante) === v.id ? 'on' : ''}">${v.nombre}</button>`).join('')}</div>` : ''}
-    <button class="add" data-add="${i}">${o.hecho ? 'Agregado' : 'Agregar +' + dinero(o.precio)}</button></div></div>`).join('');
+    <button class="add" data-add="${i}">${o.hecho ? ICO.ok + 'Agregado' : ICO.mas + 'Agregar ' + dinero(o.precio)}</button></div></div>`).join('');
   $$('#ofs [data-v]').forEach(b => b.onclick = () => { ofertas[b.dataset.i].elegida = b.dataset.v; pintarOfertas(); });
   $$('#ofs [data-add]').forEach(b => b.onclick = () => {
     const o = ofertas[b.dataset.add]; if (o.hecho) return;
@@ -492,7 +561,8 @@ function pintarOfertas() {
     pintarOfertas(); tocar();
   });
   const n = ofertas.filter(o => o.hecho).length;
-  $('#ofPagar span').textContent = n ? 'Listo, ir a pagar' : 'No, gracias. Ir a pagar';
+  $('#ofPagar span').textContent = n ? 'Continuar al pago' : 'No, gracias. Ir a pagar';
+  $('#ofPagar').classList.toggle('neg', !n);
   $('#ofTotal').textContent = dinero(carrito.subtotal());
 }
 $('#ofPagar').onclick = () => ir('pago');
@@ -511,7 +581,7 @@ $$('#tecl [data-k]').forEach(b => b.onclick = () => {
   pin = k === '←' ? pin.slice(0, -1) : (pin + k).slice(0, 4);
   pintarPin(); tocar();
   if (pin.length === 4) setTimeout(() => {
-    if (pin === C.pinPersonal) cerrar('pagado');
+    if (pin === String(C.pinPersonal)) cerrar('pagado');
     else { pin = ''; pintarPin(); $('#pinDots').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260}); }
   }, 150);
 });
@@ -534,7 +604,7 @@ function cerrar(estado) {
   const ps = leer(KEY + ':pedidos', []); ps.push(pedido); guardar(KEY + ':pedidos', ps);
   $('#turnoNum').textContent = String(turno).padStart(2, '0');
   $('#turnoAviso').textContent = estado === 'pagado' ? 'Pagado · toma tu ticket' : 'Paga en barra con tu ticket';
-  $('#turnoTexto').textContent = donde === 'aqui' ? 'Siéntate. Te lo llevamos cuando esté listo.' : 'Te llamamos por tu número cuando esté listo.';
+  $('#turnoTexto').textContent = donde === 'aqui' ? 'Siéntate, te lo llevamos cuando esté listo.' : 'Te llamamos por tu número cuando esté listo.';
   ir('turno'); imprimir(pedido); cuentaAtras();
 }
 function imprimir(p) {
@@ -546,7 +616,7 @@ function imprimir(p) {
       <div class="c">TU NÚMERO</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
       <div class="c">${p.donde === 'aqui' ? 'PARA COMER AQUÍ' : 'PARA LLEVAR'}</div><br>
       <table>${filas}</table><hr><table><tr><td><b>TOTAL</b></td><td><b>${dinero(p.total)}</b></td></tr></table>
-      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${C.marca.lema}<br><small>pedido hecho en Kioskito</small></div></div>
+      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${C.marca.lema || ''}<br><small>pedido hecho en Kioskito</small></div></div>
     <div><div class="c"><b>COCINA</b> · ${fecha}</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
       <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? 'PAGADO' : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
   if (IMPRIMIR) setTimeout(() => window.print(), 300);
@@ -560,6 +630,7 @@ function cuentaAtras() {
 $('#otro').onclick = () => reiniciar();
 function reiniciar() {
   clearInterval(reloj); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null;
+  catActiva = C.categorias[0] && C.categorias[0].id;
   $('#hoja').classList.remove('on'); $('#alerta').classList.remove('on'); $('#lista').scrollTop = 0; ir('portada');
 }
 
@@ -584,10 +655,10 @@ setInterval(() => {
 }, 2000);
 $('#sigo').onclick = () => { clearInterval(alertaT); $('#alerta').classList.remove('on'); tocar(); };
 
-// Panel del dueño: mantener presionado el sello de la portada 3 segundos
+// Panel del dueño: mantener presionado el nombre de la portada 3 segundos
 let lp = null;
-$('#portada .sello').addEventListener('pointerdown', () => lp = setTimeout(() => location.href = 'panel.html', 3000));
-['pointerup', 'pointerleave'].forEach(e => $('#portada .sello').addEventListener(e, () => clearTimeout(lp)));
+$('#marcaPortada').addEventListener('pointerdown', () => lp = setTimeout(() => location.href = 'panel.html', 3000));
+['pointerup', 'pointerleave'].forEach(e => $('#marcaPortada').addEventListener(e, () => clearTimeout(lp)));
 document.addEventListener('contextmenu', e => e.preventDefault());
 // sin internet: el service worker guarda todo lo necesario para seguir tomando pedidos
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -5,7 +5,7 @@ window.KIOSKITO_CLIENTE = {
   id: 'demo',
   nombre: 'Kioskito · Demo',
   marca: { corto: '', linea: 'KIOSKITO', lema: 'Pide aquí. Sin fila.' },
-  tema: { fondo: '#f3f0ea', tinta: '#121212', acento: '#e5532b', suave: '#6b675f', linea: '#d9d4ca', tarjeta: '#fbfaf7' },
+  tema: { fondo: '#f4f5f7', tinta: '#0f172a', acento: '#d7263d', suave: '#64748b', linea: '#e2e8f0', tarjeta: '#ffffff' },
   portada: null,              // foto de fondo de la portada (opcional)
   img: 'clientes/demo/img/',
   pinPersonal: '1234',        // el personal confirma el cobro en terminal

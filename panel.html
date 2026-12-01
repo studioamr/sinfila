@@ -4,45 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kioskito · Panel</title>
-<link href="fuentes/fuentes.css" rel="stylesheet">
+<link href="fuentes/jakarta.css" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <script src="clientes/demo/config.js"></script>
 <script src="js/menu-local.js"></script>
 <script src="js/motor.js"></script>
 <style>
-:root{--fondo:#f3f0ea;--tinta:#121212;--acento:#e5532b;--suave:#6b675f;--linea:#d9d4ca;--tarjeta:#fbfaf7;--bien:#2f7d4f}
+:root{--fondo:#f4f5f7;--tinta:#0f172a;--acento:#d7263d;--suave:#64748b;--linea:#e2e8f0;--tarjeta:#ffffff;--bien:#16794a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--fondo);color:var(--tinta);font:15px/1.45 Inter,system-ui,sans-serif}
-.d{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;line-height:.95}
+body{background:var(--fondo);color:var(--tinta);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.d{font-weight:800;letter-spacing:-.03em;line-height:1.05}
 button,input,select{font:inherit;color:inherit}
 .w{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .sello{display:flex;align-items:center;gap:10px}
 .sello b{background:var(--acento);color:#fff;font-size:26px;padding:6px 10px 2px;border-radius:7px}
-.sello span{font-size:20px;letter-spacing:.14em}
-.sello small{display:block;font:600 11px Inter;letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
+.sello span{font-size:17px;font-weight:800;letter-spacing:.04em}
+.sello small{display:block;font:600 11px 'Plus Jakarta Sans';letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
 .rng{display:flex;gap:6px;flex-wrap:wrap}
 a.btn{text-decoration:none;color:inherit}
 .rng button,.btn{border:1px solid var(--linea);background:var(--tarjeta);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
 .rng button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
-h1{font-size:44px;margin-bottom:6px}
+h1{font-size:34px;margin-bottom:6px}
 .lead{color:var(--suave);margin-bottom:22px;max-width:60ch}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
-.k{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:16px}
+.k{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:16px}
 .k small{display:block;font-size:12px;font-weight:600;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
-.k b{display:block;font-family:'Bebas Neue';font-weight:400;font-size:40px;line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.k b{display:block;font-weight:800;letter-spacing:-.03em;font-size:32px;line-height:1;margin:8px 0 4px;font-variant-numeric:tabular-nums}
 .k span{font-size:13px;color:var(--suave)}
 .k .up{color:var(--bien);font-weight:700}.k .down{color:var(--acento);font-weight:700}
 .hero{background:var(--tinta);color:#fff;border-radius:16px;padding:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-bottom:12px}
-.hero h2{font-size:30px;margin-bottom:8px}
+.hero h2{font-size:22px;margin-bottom:8px}
 .hero p{color:#c9c6be;font-size:14px}
 .cuenta{display:grid;gap:8px;font-variant-numeric:tabular-nums}
 .cuenta div{display:flex;justify-content:space-between;border-bottom:1px dashed #3a3a3a;padding-bottom:8px;font-size:14px}
 .cuenta .t{border:0;font-size:20px;font-weight:800;padding-top:4px}
 .cuenta .t b{color:#7fd39f}.cuenta .neg b{color:#ff9a7f}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:18px}
-.card h3{font-size:24px;margin-bottom:12px}
+.card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:18px}
+.card h3{font-size:18px;margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);padding:6px 4px;border-bottom:1px solid var(--linea)}
 td{padding:8px 4px;border-bottom:1px solid var(--linea)}
@@ -60,10 +60,10 @@ td.n,th.n{text-align:right}
 /* candado */
 #candado{position:fixed;inset:0;background:var(--fondo);display:grid;place-items:center;z-index:9}
 #candado .c{text-align:center}
-#candado h2{font-size:40px;margin:14px 0 4px}
+#candado h2{font-size:28px;margin:14px 0 4px}
 #candado p{color:var(--suave);margin-bottom:18px}
 #candado input{font-size:28px;letter-spacing:.5em;text-align:center;width:200px;padding:12px;border:1px solid var(--linea);border-radius:12px;background:#fff}
-@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.hero,.dos{grid-template-columns:1fr}.ajustes{grid-template-columns:1fr}h1{font-size:36px}}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.hero,.dos{grid-template-columns:1fr}.ajustes{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>
