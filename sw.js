@@ -1,5 +1,5 @@
 // Kioskito · funciona sin internet. Primero intenta la red (para recibir cambios) y si no hay, usa lo guardado.
-const CACHE = 'kioskito-v4';
+const CACHE = 'kioskito-v5';
 const BASE = ['kiosko.html', 'panel.html', 'editor.html', 'manifest.json', 'icono.svg',
   'js/motor.js', 'js/menu-local.js', 'js/cliente.js', 'clientes/demo/config.js',
   'clientes/gazpachos-boulevard/config.js', 'clientes/gazpachos-boulevard/img/portada.jpg',
