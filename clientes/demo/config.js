@@ -1,10 +1,10 @@
-// Kioskito (NORTHPOINT Robotics) · configuración de un restaurante.
+// Kioskito · configuración de un restaurante.
 // Este es el MENÚ DE EJEMPLO. Para un cliente nuevo: copia esta carpeta (clientes/<id>/),
 // cambia nombre, colores, productos y fotos, y apunta kiosko.html a su config.js.
 window.KIOSKITO_CLIENTE = {
   id: 'demo',
   nombre: 'Kioskito · Demo',
-  marca: { corto: 'NP', linea: 'KIOSKITO', lema: 'Pide aquí. Sin fila.' },
+  marca: { corto: '', linea: 'KIOSKITO', lema: 'Pide aquí. Sin fila.' },
   tema: { fondo: '#f3f0ea', tinta: '#121212', acento: '#e5532b', suave: '#6b675f', linea: '#d9d4ca', tarjeta: '#fbfaf7' },
   portada: null,              // foto de fondo de la portada (opcional)
   img: 'clientes/demo/img/',

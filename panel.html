@@ -22,6 +22,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 .sello span{font-size:20px;letter-spacing:.14em}
 .sello small{display:block;font:600 11px Inter;letter-spacing:.12em;color:var(--suave);text-transform:uppercase}
 .rng{display:flex;gap:6px;flex-wrap:wrap}
+a.btn{text-decoration:none;color:inherit}
 .rng button,.btn{border:1px solid var(--linea);background:var(--tarjeta);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
 .rng button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
 h1{font-size:44px;margin-bottom:6px}
@@ -67,14 +68,14 @@ td.n,th.n{text-align:right}
 </head>
 <body>
 <div id="candado"><div class="c">
-  <div class="sello" style="justify-content:center"><b class="d">NP</b><span class="d">KIOSKITO</span></div>
+  <div class="sello" style="justify-content:center"><span class="d">KIOSKITO</span></div>
   <h2 class="d">Panel del dueño</h2><p>Escribe el PIN del personal</p>
   <input id="pin" type="password" inputmode="numeric" maxlength="4" autofocus>
 </div></div>
 
 <div class="w">
   <header>
-    <div class="sello"><b class="d">NP</b><div><span class="d">KIOSKITO</span><small id="nomCliente"></small></div></div>
+    <div class="sello"><div><span class="d">KIOSKITO</span><small id="nomCliente"></small></div></div>
     <div class="rng" id="rng"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="30">30 días</button><a class="btn" href="editor.html">Editar menú</a><a class="btn" href="kiosko.html">Volver al kiosco</a></div>
   </header>
 

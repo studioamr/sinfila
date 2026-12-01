@@ -15,7 +15,7 @@ if (-not $esAdmin) {
 }
 
 Write-Host ''
-Write-Host '  KIOSKITO  -  NORTHPOINT Robotics' -ForegroundColor White
+Write-Host '  KIOSKITO' -ForegroundColor White
 Write-Host '  Instalador del modo kiosco' -ForegroundColor Gray
 
 Paso 'Direccion del kiosco'

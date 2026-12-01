@@ -30,6 +30,7 @@ svg{display:block}
 .sello{display:inline-flex;align-items:center;gap:2.2cqw}
 .sello b{background:var(--acento);color:#fff;font-size:9cqw;padding:1.2cqw 2.4cqw .4cqw;border-radius:1.4cqw}
 .sello span{font-size:4.6cqw;letter-spacing:.18em}
+.sello b:empty{display:none}
 #portada h1{font-size:19cqw;margin:4cqw 0 2cqw}
 #portada p{font-size:3.6cqw;opacity:.8;margin-bottom:6cqw}
 .donde{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
@@ -213,7 +214,7 @@ svg{display:block}
   <section class="pant on" id="portada">
     <div class="foto" id="portadaFoto"></div><div class="velo"></div>
     <div class="cont">
-      <div class="sello"><b class="d" data-marca="corto">NP</b><span class="d" data-marca="linea">KIOSKITO</span></div>
+      <div class="sello"><b class="d" data-marca="corto"></b><span class="d" data-marca="linea">KIOSKITO</span></div>
       <h1 class="d">Pide aquí.<br>Sin fila.</h1>
       <p>Tócale, escoge y paga. Te llamamos por tu número.</p>
       <div class="donde">
@@ -230,7 +231,7 @@ svg{display:block}
   <!-- 1 · MENÚ -->
   <section class="pant" id="menu">
     <div class="top">
-      <div class="sello"><b class="d" data-marca="corto">NP</b><span class="d" data-marca="linea">KIOSKITO</span></div>
+      <div class="sello"><b class="d" data-marca="corto"></b><span class="d" data-marca="linea">KIOSKITO</span></div>
       <button class="chip" id="cambiarDonde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span id="dondeTxt">Para comer aquí</span></button>
     </div>
     <nav class="cats" id="cats"></nav>
@@ -477,7 +478,7 @@ $('#aPagar').onclick = () => {
 let ofertas = [];
 function pintarOfertas() {
   $('#ofs').innerHTML = ofertas.map((o, i) => `<div class="of${o.hecho ? ' hecho' : ''}">
-    ${o.foto ? `<div class="ft" style="background-image:${foto(o.foto)}"></div>` : `<div class="sinft d">${C.marca.corto}</div>`}
+    ${o.foto ? `<div class="ft" style="background-image:${foto(o.foto)}"></div>` : `<div class="sinft d">${(prod[o.id] ? prod[o.id].nombre : o.titulo.replace(/^[^A-Za-zÁÉÍÓÚÑ]+/, ''))[0] || '+'}</div>`}
     <div class="tx"><div class="tt">${o.titulo}</div><div class="ds">${o.texto}</div>
     ${o.variantes && !o.hecho ? `<div class="vs">${o.variantes.opciones.map(v => `<button data-i="${i}" data-v="${v.id}" class="${(o.elegida || o.variante) === v.id ? 'on' : ''}">${v.nombre}</button>`).join('')}</div>` : ''}
     <button class="add" data-add="${i}">${o.hecho ? 'Agregado' : 'Agregar +' + dinero(o.precio)}</button></div></div>`).join('');
@@ -545,7 +546,7 @@ function imprimir(p) {
       <div class="c">TU NÚMERO</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
       <div class="c">${p.donde === 'aqui' ? 'PARA COMER AQUÍ' : 'PARA LLEVAR'}</div><br>
       <table>${filas}</table><hr><table><tr><td><b>TOTAL</b></td><td><b>${dinero(p.total)}</b></td></tr></table>
-      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${C.marca.lema}<br><small>pedido hecho en Kioskito · NORTHPOINT Robotics</small></div></div>
+      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${C.marca.lema}<br><small>pedido hecho en Kioskito</small></div></div>
     <div><div class="c"><b>COCINA</b> · ${fecha}</div><div class="c big">${String(p.turno).padStart(2, '0')}</div>
       <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? 'PAGADO' : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
   if (IMPRIMIR) setTimeout(() => window.print(), 300);

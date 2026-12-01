@@ -1,4 +1,4 @@
-﻿KIOSKITO - NORTHPOINT Robotics
+﻿KIOSKITO
 Como dejar el mini PC listo como kiosco (unos 20 minutos)
 ==========================================================
 
