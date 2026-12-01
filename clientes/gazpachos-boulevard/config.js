@@ -34,13 +34,13 @@ window.KIOSKITO_CLIENTE = {
     // ---- combos (el primero es el que se ofrece al agregar un gazpacho)
     { id: 'combo', cat: 'combo', nombre: 'Combo Boulevard', precio: 115, vale: 128, dispara: 1,
       desc: 'Gazpacho grande + jugo de naranja natural.', foto: 'combo.jpg',
-      contiene: { gazpacho: 1, naranja: 1 } },
+      contiene: { gazpacho: { n: 1, variante: 'grande' }, naranja: { n: 1, variante: 'chico' } } },
     { id: 'combo-antojo', cat: 'combo', nombre: 'Combo Antojo', precio: 105, vale: 118,
       desc: 'Gazpacho mediano + mango con chile.', foto: 'combo-antojo.jpg',
-      contiene: { gazpacho: 1, mango: 1 } },
+      contiene: { gazpacho: { n: 1, variante: 'mediano' }, mango: 1 } },
     { id: 'combo-pareja', cat: 'combo', nombre: 'Para dos', precio: 185, vale: 206,
       desc: '2 gazpachos medianos + 2 aguas frescas.', foto: 'combo-pareja.jpg',
-      contiene: { gazpacho: 2, agua: 2 } },
+      contiene: { gazpacho: { n: 2, variante: 'mediano' }, agua: 2 } },  // el sabor del agua lo elige el cliente
 
     // ---- gazpachos
     { id: 'gazpacho', cat: 'gazpacho', nombre: 'Gazpacho tradicional', precio: 55, etiqueta: 'El de siempre', extras: ['extra'],

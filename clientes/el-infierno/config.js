@@ -35,7 +35,7 @@ window.KIOSKITO_CLIENTE = {
     // ---- paquete (propuesta para la demo: se ofrece al pedir 2 tacos o más)
     { id: 'paquete', cat: 'paquete', nombre: 'Paquete Infierno', precio: 149, vale: 165, dispara: 2,
       desc: '2 tacos de bistec + agua del día.', foto: 'paquete.jpg',
-      contiene: { taco: 2, agua: 1 } },
+      contiene: { taco: { n: 2, variante: 'bistec' }, agua: 1 } },
 
     // ---- tacos
     { id: 'taco', cat: 'tacos', nombre: 'Taco', precio: 53, extras: ['extra'],

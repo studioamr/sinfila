@@ -33,7 +33,7 @@ window.KIOSKITO_CLIENTE = {
 
   productos: [
     { id: 'combo', cat: 'combo', nombre: 'Combo de la casa', precio: 139, vale: 165, dispara: 1,
-      desc: 'Plato fuerte + papas + bebida.', foto: null, contiene: { principal: 1, papas: 1, refresco: 1 } },
+      desc: 'Plato fuerte + papas + bebida.', foto: null, contiene: { principal: 1, papas: { n: 1, variante: 'chica' }, refresco: 1 } },
 
     { id: 'principal', cat: 'fuerte', nombre: 'Plato de la casa', precio: 85, etiqueta: 'El más pedido', extras: ['extra'],
       desc: 'Lo que hace famoso al lugar.', foto: null },

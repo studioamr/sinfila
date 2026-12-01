@@ -83,7 +83,8 @@ a.btn{text-decoration:none;color:inherit}
       <label>Letras en el sello (opcional)<input data-k="marca.corto" maxlength="3"></label>
       <label>Texto junto al sello<input data-k="marca.linea"></label>
       <label>Frase del ticket<input data-k="marca.lema"></label>
-      <label>PIN del personal<input data-k="pinPersonal" inputmode="numeric" maxlength="8"></label>
+      <label>PIN del personal (confirma cobros)<input data-k="pinPersonal" inputmode="numeric" maxlength="8"></label>
+      <label>PIN del dueño (panel y editor, opcional)<input data-k="pinDueno" inputmode="numeric" maxlength="8"></label>
       <label>Identificador (sin espacios)<input data-k="id"></label>
     </div>
     <div class="g g4" style="margin-top:10px">
@@ -146,7 +147,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 const unico = (base, usados) => { let id = slug(base), n = 2; while (usados.includes(id)) id = slug(base) + '-' + n++; return id; };
 
-$('#pin').oninput = e => { if (e.target.value === String(C.pinPersonal)) { $('#candado').remove(); } };
+$('#pin').oninput = e => { if (e.target.value === String(C.pinDueno || C.pinPersonal)) { $('#candado').remove(); } };
 
 // asegura la forma mínima que espera el kiosco
 function normalizar() {
@@ -155,8 +156,11 @@ function normalizar() {
   // todos los productos con extras usan el grupo "extra"
   for (const p of C.productos) if (p.extras && p.extras.length) p.extras = ['extra'];
   for (const g of Object.keys(C.extras)) if (g !== 'extra') delete C.extras[g];
-  const op = C.extras.extra.opciones[0];
-  C.sugerirExtra = op ? { grupo: 'extra', opcion: op.id, titulo1: `Agrégale ${op.nombre.toLowerCase()}`, tituloN: `Agrégale ${op.nombre.toLowerCase()} a tus {n}`, texto: 'Se lo ponemos al momento.' } : null;
+  // la sugerencia de extra se respeta si su opción sigue existiendo (textos y foto propios); si no, se arma una genérica
+  const ops = C.extras.extra.opciones, previa = C.sugerirExtra && ops.find(o => o.id === C.sugerirExtra.opcion);
+  const op = previa || ops[0];
+  C.sugerirExtra = previa ? { ...C.sugerirExtra, grupo: 'extra' } : op ? { grupo: 'extra', opcion: op.id, titulo1: `Agrégale ${op.nombre.toLowerCase()}`, tituloN: `Agrégale ${op.nombre.toLowerCase()} a tus {n}`, texto: 'Se lo ponemos al momento.' } : null;
+  if (!C.pinDueno) delete C.pinDueno;
   if (!C.umbral.monto || !C.productos.find(p => p.id === C.umbral.regalo)) C.umbral = C.umbral.monto && C.productos.find(p => p.id === C.umbral.regalo) ? C.umbral : null;
 }
 
@@ -249,7 +253,8 @@ function filaProd(p) {
         ${vars.map((v, j) => `<div class="fila"><input value="${esc(v.nombre)}" data-v="${i}" data-j="${j}" data-f="nombre"><input class="p" type="number" value="${v.precio}" data-v="${i}" data-j="${j}" data-f="precio"><button class="btn chico rojo" data-delv="${i}" data-j="${j}">Quitar</button></div>`).join('')}
         <button class="btn chico" data-addv="${i}">Agregar opción</button></div>` : ''}
       ${p.contiene ? `<div class="sub"><h4>Qué trae el combo</h4>
-        ${otros.map(o => `<div class="fila"><span style="flex:1;font-size:13px">${esc(o.nombre)}</span><input class="p" type="number" min="0" value="${p.contiene[o.id] || 0}" data-cc="${i}" data-o="${o.id}"></div>`).join('')}
+        ${otros.map(o => { const v = p.contiene[o.id], n = typeof v === 'object' ? v.n : (v || 0), vr = typeof v === 'object' ? v.variante : '';
+          return `<div class="fila"><span style="flex:1;font-size:13px">${esc(o.nombre)}</span>${o.variantes ? `<select data-cv="${i}" data-o="${o.id}" style="max-width:170px"><option value="">${esc(o.variantes.titulo)}: lo elige el cliente</option>${o.variantes.opciones.map(x => `<option value="${x.id}" ${vr === x.id ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>` : ''}<input class="p" type="number" min="0" value="${n}" data-cc="${i}" data-o="${o.id}"></div>`; }).join('')}
         <label style="margin-top:6px">Lo que vale todo suelto (para el "ahorras")<input type="number" value="${p.vale || ''}" data-p="${i}" data-f="vale" data-num></label></div>` : ''}
       <div class="acc"><button class="btn chico" data-arriba="${i}">Subir</button><button class="btn chico" data-dup="${i}">Duplicar</button><button class="btn chico rojo" data-delp="${i}">Quitar</button></div>
     </div></div>`;
@@ -279,7 +284,11 @@ function pintarProds() {
   });
   $$('[data-addv]').forEach(b => b.onclick = () => { const p = P(b.dataset.addv), os = p.variantes.opciones; os.push({ id: unico('opcion', os.map(o => o.id)), nombre: 'Otra', precio: p.precio }); pintarProds(); marcar(); });
   $$('[data-delv]').forEach(b => b.onclick = () => { const p = P(b.dataset.delv); p.variantes.opciones.splice(+b.dataset.j, 1); if (!p.variantes.opciones.length) delete p.variantes; pintarProds(); marcar(); });
-  $$('[data-cc]').forEach(i => i.oninput = () => { const p = P(i.dataset.cc), n = Math.max(0, +i.value || 0); if (n) p.contiene[i.dataset.o] = n; else delete p.contiene[i.dataset.o]; marcar(); });
+  // cantidad y tamaño de cada cosa que trae el combo: { n, variante } o solo n
+  const compActual = (p, id) => { const v = p.contiene[id]; return typeof v === 'object' ? v : { n: v || 0, variante: '' }; };
+  const ponerComp = (p, id, n, vr) => { if (!n) delete p.contiene[id]; else p.contiene[id] = vr ? { n, variante: vr } : n; marcar(); };
+  $$('[data-cc]').forEach(i => i.oninput = () => { const p = P(i.dataset.cc); ponerComp(p, i.dataset.o, Math.max(0, +i.value || 0), compActual(p, i.dataset.o).variante); });
+  $$('[data-cv]').forEach(s => s.onchange = () => { const p = P(s.dataset.cv), c = compActual(p, s.dataset.o); ponerComp(p, s.dataset.o, c.n || 1, s.value); });
   $$('[data-foto]').forEach(i => i.onchange = async () => { if (!i.files[0]) return; P(i.dataset.foto).foto = await leerFoto(i.files[0]); pintarProds(); marcar(); });
   $$('[data-addp]').forEach(b => b.onclick = () => { C.productos.push({ id: unico('producto', C.productos.map(p => p.id)), cat: b.dataset.addp, nombre: 'Nuevo producto', precio: 50, desc: '', foto: null }); pintarProds(); pintarGeneral(); marcar(); });
   $$('[data-dup]').forEach(b => b.onclick = () => { const p = P(b.dataset.dup), c = JSON.parse(JSON.stringify(p)); c.id = unico(p.nombre, C.productos.map(x => x.id)); c.nombre += ' (copia)'; C.productos.splice(+b.dataset.dup + 1, 0, c); pintarProds(); marcar(); });
@@ -304,7 +313,9 @@ function validar() {
     if (!(p.precio > 0)) err.push(`"${p.nombre}" no tiene precio.`);
     if (p.contiene && !Object.keys(p.contiene).length) err.push(`El combo "${p.nombre}" no dice qué trae.`);
   }
-  if (!/^\d{4,8}$/.test(String(C.pinPersonal))) err.push('El PIN debe ser de 4 a 8 números.');
+  if (!/^\d{4,8}$/.test(String(C.pinPersonal))) err.push('El PIN del personal debe ser de 4 a 8 números.');
+  if (C.pinDueno && !/^\d{4,8}$/.test(String(C.pinDueno))) err.push('El PIN del dueño debe ser de 4 a 8 números.');
+  for (const p of C.productos) if (p.contiene) for (const id of Object.keys(p.contiene)) if (!C.productos.find(x => x.id === id)) err.push(`El combo "${p.nombre}" trae un producto que ya no existe.`);
   return [...new Set(err)];
 }
 $('#guardar').onclick = () => {

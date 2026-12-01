@@ -248,6 +248,19 @@ svg{display:block}
 #turno .serif{font-size:6cqw;color:var(--crema);max-width:80cqw;margin-top:2cqw}
 #turno .listo{font-family:var(--mono);font-size:2.6cqw;text-transform:uppercase;letter-spacing:.06em;text-decoration:underline;text-underline-offset:.8cqw;margin-top:4cqw;color:var(--crema)}
 
+/* aviso breve al agregar (refuerzo positivo) */
+.toast{position:absolute;left:50%;bottom:30cqw;transform:translate(-50%,4cqw);background:var(--tinta);color:var(--crema);font-family:var(--mono);font-size:2.5cqw;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:2.6cqw 4.4cqw;display:flex;gap:2cqw;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:8;max-width:86cqw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:3.6cqw;height:3.6cqw;color:var(--resalta);flex:none}
+.incluye{margin-top:4cqw;border-top:.3cqw solid var(--tinta);padding-top:2.4cqw}
+.incluye li{list-style:none;font-size:3.4cqw;font-weight:600;padding:1.4cqw 0;display:flex;gap:2cqw;align-items:center}
+.incluye li::before{content:"";width:1.6cqw;height:1.6cqw;background:var(--acento2);flex:none}
+.tam .mono.gratis{color:var(--acento2)}
+.tam button.on .mono.gratis{color:var(--resalta)}
+.ln-p .comp{font-family:var(--mono);font-size:2.1cqw;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;line-height:1.5}
+.personal.bloq .tecl{opacity:.35;pointer-events:none}
+.personal .aviso-pin{font-family:var(--mono);font-size:2.2cqw;color:var(--acento2);text-transform:uppercase;letter-spacing:.05em;min-height:3cqw}
+
 /* ventanas */
 .modal{position:absolute;inset:0;background:rgba(23,55,111,.75);display:none;align-items:center;justify-content:center;z-index:9}
 .modal.on{display:flex}
@@ -384,7 +397,7 @@ svg{display:block}
       <div class="term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6M11.5 7a8 8 0 0 1 0 10M15 5a11 11 0 0 1 0 14"/></svg></div>
       <div class="monto dsp num" id="termMonto">$0</div>
       <p class="serif it">acerca o inserta tu tarjeta en la terminal de al lado</p>
-      <div class="personal"><span class="mono">Personal · confirma el cobro</span><div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div><div class="tecl" id="tecl"></div></div>
+      <div class="personal" id="personal"><span class="mono">Personal · confirma el cobro</span><div class="pin" id="pinDots"></div><div class="tecl" id="tecl"></div><div class="aviso-pin" id="avisoPin"></div></div>
     </div>
   </section>
 
@@ -399,6 +412,8 @@ svg{display:block}
     </div>
     <div class="firma">Kioskito · by NORTHPOINT Robotics</div>
   </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="modal" id="alerta"><div class="caja">
     <div class="dsp">¿Sigues ahí?</div><p class="serif it">tu pedido se borra en</p><div class="seg dsp num" id="alertaSeg">15</div>
@@ -427,7 +442,16 @@ const params = new URLSearchParams(location.search);
 const IMPRIMIR = !params.has('noimprimir') && localStorage.getItem('kioskito:imprimir') !== 'no';
 const KEY = 'kioskito:' + C.id;
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+// guarda un pedido sin que la memoria del equipo se llene: poda lo viejo y, si aun así no cabe, suelta lo más antiguo
+function guardarPedido(p) {
+  let ps = M.podarPedidos(leer(KEY + ':pedidos', [])); ps.push(p);
+  while (!guardar(KEY + ':pedidos', ps) && ps.length > 1) ps = ps.slice(Math.ceil(ps.length / 4));
+}
+const stats = leer(KEY + ':sugerencias', {});
+function contarSug(s, campo) { const k = M.llaveSug(s); stats[k] = stats[k] || { vistas: 0, aceptadas: 0 }; stats[k][campo]++; guardar(KEY + ':sugerencias', stats); }
+let masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
+const PIN = String(C.pinPersonal || '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // tema y marca del restaurante
@@ -451,6 +475,7 @@ const dos = n => String(n).padStart(2, '0');
 
 function ir(id) {
   $$('.pant').forEach(p => p.classList.toggle('on', p.id === id));
+  $('#toast').classList.toggle('on', false); // el aviso no se arrastra a otra pantalla
   if (id === 'menu') { pintarCats(); pintarMenu(); }
   if (id === 'revision') pintarRevision();
   if (id === 'pago') $('#pagoTotal').textContent = dinero(carrito.subtotal());
@@ -480,15 +505,17 @@ function tile(p) {
   const desde = p.variantes ? Math.min(...p.variantes.opciones.map(o => o.precio)) : p.precio;
   const varia = p.variantes && p.variantes.opciones.some(o => o.precio !== desde);
   return `<button class="tile" data-p="${p.id}"><div class="ft" style="${bg(p.foto)}">${p.foto ? '' : ICO.plato}</div>
-    ${p.etiqueta ? `<span class="etq">${esc(p.etiqueta)}</span>` : ''}${badge}
+    ${p.etiqueta ? `<span class="etq">${esc(p.etiqueta)}</span>` : masPedidos.has(p.id) ? '<span class="etq">Más pedido</span>' : ''}${badge}
     <span class="nm dsp">${esc(p.nombre)}</span><span class="pr">${varia ? '<span class="mono">desde</span>' : ''}<span class="dsp num">${dinero(desde)}</span></span></button>`;
 }
 function pintarMenu() {
   const c = C.categorias.find(x => x.id === catActiva) || C.categorias[0];
   if (!c) return;
+  const y = $('#lista').scrollTop;
   const ps = C.productos.filter(p => p.cat === c.id);
   $('#lista').innerHTML = `<div class="cab-cat"><span class="dsp">${esc(c.nombre)}</span><span class="serif it">${ps.length} ${ps.length === 1 ? 'opción' : 'opciones'}</span></div><div class="grid">${ps.map(tile).join('')}</div>`;
   $$('#lista [data-p]').forEach(b => b.onclick = () => abrir(b.dataset.p));
+  $('#lista').scrollTop = y;
   pintarBarra();
 }
 function pintarBarra() {
@@ -497,7 +524,8 @@ function pintarBarra() {
   const m = $('#meta');
   if (!u.activo) { m.style.display = 'none'; return; }
   m.style.display = ''; m.className = 'meta' + (u.logrado ? ' ok' : '');
-  m.innerHTML = `<span class="t">${u.logrado ? `Listo: ${esc(u.texto)} incluido` : `Te faltan <span class="num">${dinero(u.faltan)}</span> para: ${esc(u.texto)}`}</span><span class="riel"><i style="width:${Math.min(100, st / u.monto * 100)}%"></i></span>`;
+  const txt = u.logrado ? `Listo: ${esc(u.texto)} incluido` : u.vacio ? `${esc(u.texto)} en pedidos desde <span class="num">${dinero(u.monto)}</span>` : u.cerca ? `¡Ya casi! Te faltan <span class="num">${dinero(u.faltan)}</span> para: ${esc(u.texto)}` : `Te faltan <span class="num">${dinero(u.faltan)}</span> para: ${esc(u.texto)}`;
+  m.innerHTML = `<span class="t">${txt}</span><span class="riel"><i style="width:${Math.min(100, st / u.monto * 100)}%"></i></span>`;
 }
 $('#verPedido').onclick = () => ir('revision');
 
@@ -505,7 +533,7 @@ $('#verPedido').onclick = () => ir('revision');
 let sel = null;
 function abrir(id) {
   const p = prod[id];
-  sel = { p, cant: 1, variante: p.variantes ? p.variantes.opciones[0].id : null, extras: new Set() };
+  sel = { p, cant: 1, variante: p.variantes ? p.variantes.opciones[0].id : null, extras: new Set(), elecciones: {} };
   const f = $('#pFoto'); f.style.backgroundImage = p.foto ? foto(p.foto) : '';
   [...f.children].filter(x => x.tagName.toLowerCase() === 'svg').forEach(x => x.remove());
   if (!p.foto) f.insertAdjacentHTML('beforeend', ICO.plato);
@@ -515,8 +543,17 @@ function abrir(id) {
     `<button data-v="${o.id}"><span class="dsp">${esc(o.nombre)}</span><span class="mono num">${dinero(o.precio)}</span></button>`).join('')}</div></div>`;
   for (const k of p.extras || []) { const G = C.extras[k]; if (!G) continue;
     h += `<div class="grupo"><div class="gh"><span class="mono">${dos(g++)} · ${esc(G.titulo)}</span>${G.nota ? `<span class="nota">${esc(G.nota)}</span>` : ''}</div>${G.opciones.map(o =>
-      `<button class="extra" data-x="${o.id}"><span class="cb">${ICO.ok}</span>${esc(o.nombre)}<span class="mono num">+${dinero(o.precio)}</span></button>`).join('')}</div>`; }
+      `<button class="extra" data-x="${o.id}"><span class="cb">${ICO.ok}</span>${esc(o.nombre)}<span class="mono num">${o.precio ? '+' + dinero(o.precio) : 'sin costo'}</span></button>`).join('')}</div>`; }
+  if (p.contiene) { // combo: qué trae y, si algo tiene sabores, que el cliente elija
+    for (const c of M.componentes(p)) { const q = prod[c.id];
+      if (q && q.variantes && !c.variante) { sel.elecciones[c.id] = q.variantes.opciones[0].id;
+        h += `<div class="grupo"><div class="gh"><span class="mono">${dos(g++)} · ${esc(q.variantes.titulo)} · ${esc(q.nombre)}</span></div><div class="tam">${q.variantes.opciones.map(o =>
+          `<button data-e="${c.id}" data-ev="${o.id}"><span class="dsp">${esc(o.nombre)}</span><span class="mono gratis">incluido</span></button>`).join('')}</div></div>`; } }
+    h += `<ul class="incluye"><span class="mono">Incluye</span>${carrito.describirCombo(p, sel.elecciones).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  }
   $('#pOpc').innerHTML = h;
+  $$('#pOpc [data-e]').forEach(b => b.onclick = () => { sel.elecciones[b.dataset.e] = b.dataset.ev; pintarFicha();
+    $('#pOpc .incluye').innerHTML = '<span class="mono">Incluye</span>' + carrito.describirCombo(sel.p, sel.elecciones).map(x => `<li>${esc(x)}</li>`).join(''); });
   $$('#pOpc [data-v]').forEach(b => b.onclick = () => { sel.variante = b.dataset.v; pintarFicha(); });
   $$('#pOpc [data-x]').forEach(b => b.onclick = () => { sel.extras.has(b.dataset.x) ? sel.extras.delete(b.dataset.x) : sel.extras.add(b.dataset.x); pintarFicha(); });
   $('#producto .info').scrollTop = 0;
@@ -526,17 +563,18 @@ function extrasSel() { return (sel.p.extras || []).flatMap(g => C.extras[g] ? C.
 function pintarFicha() {
   $$('#pOpc [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === sel.variante));
   $$('#pOpc [data-x]').forEach(b => b.classList.toggle('on', sel.extras.has(b.dataset.x)));
+  $$('#pOpc [data-e]').forEach(b => b.classList.toggle('on', sel.elecciones[b.dataset.e] === b.dataset.ev));
   const base = sel.variante ? sel.p.variantes.opciones.find(o => o.id === sel.variante).precio : sel.p.precio;
   $('#pCant').textContent = sel.cant; $('#pPrecio').textContent = dinero((base + extrasSel().reduce((s, e) => s + e.precio, 0)) * sel.cant);
 }
 $('#pMenos').onclick = () => { sel.cant = Math.max(1, sel.cant - 1); pintarFicha(); };
 $('#pMas').onclick = () => { sel.cant = Math.min(20, sel.cant + 1); pintarFicha(); };
 $('#pAgregar').onclick = () => {
-  carrito.agregar(sel.p.id, { cant: sel.cant, variante: sel.variante, extras: extrasSel() });
+  carrito.agregar(sel.p.id, { cant: sel.cant, variante: sel.variante, extras: extrasSel(), elecciones: sel.p.contiene ? { ...sel.elecciones } : null });
   // si hay un combo que contiene este producto, se pregunta UNA vez en su propia pantalla
   const s = !vistos.has('combo') && carrito.sugerencias().find(x => x.tipo === 'combo' && prod[x.id].contiene[sel.p.id]);
   if (s) return preguntarCombo(s);
-  ir('menu');
+  ir('menu'); avisar(`Agregado: ${sel.cant > 1 ? sel.cant + ' × ' : ''}${sel.p.nombre}`);
 };
 
 // ---------- ¿COMBO?
@@ -545,17 +583,22 @@ function preguntarCombo(s) {
   comboSug = s; vistos.add('combo');
   const p = sel.p, cb = prod[s.id];
   const base = sel.variante ? p.variantes.opciones.find(o => o.id === sel.variante) : null;
-  $('#cSub').textContent = `por ${dinero(s.precio)} más te llevas el ${cb.nombre.toLowerCase()}`;
+  $('#cSub').textContent = s.ahorro ? `con el ${cb.nombre.toLowerCase()} pagas ${dinero(-s.precio)} menos` : `por ${dinero(s.precio)} más te llevas el ${cb.nombre.toLowerCase()}`;
+  contarSug(s, 'vistas');
   $('#cSoloFt').setAttribute('style', bg(p.foto)); $('#cSiFt').setAttribute('style', bg(cb.foto));
-  $('#cSoloNom').textContent = p.nombre + (base ? ' ' + base.nombre : '');
-  $('#cSoloPr').textContent = dinero(base ? base.precio : p.precio);
+  $('#cSoloNom').textContent = (sel.cant > 1 ? sel.cant + ' × ' : '') + p.nombre + (base ? ' ' + base.nombre : '');
+  $('#cSoloPr').textContent = dinero((base ? base.precio : p.precio) * sel.cant + extrasSel().reduce((a, e) => a + e.precio, 0) * sel.cant);
   $('#cSiNom').textContent = cb.nombre; $('#cSiDesc').textContent = cb.desc || '';
   $('#cSiAhorro').textContent = cb.vale ? `Ahorras ${dinero(cb.vale - cb.precio)}` : 'Combo';
-  $('#cSiPr').textContent = '+' + dinero(s.precio);
+  $('#cSiPr').textContent = s.ahorro ? '−' + dinero(-s.precio) : '+' + dinero(s.precio);
   ir('combo');
 }
-$('#cSolo').onclick = () => ir('menu');
-$('#cSi').onclick = () => { carrito.aceptar(comboSug); ir('menu'); };
+$('#cSolo').onclick = () => { ir('menu'); avisar(`Agregado: ${sel.p.nombre}`); };
+$('#cSi').onclick = () => { carrito.aceptar(comboSug); contarSug(comboSug, 'aceptadas'); ir('menu'); avisar(`Listo: ${prod[comboSug.id].nombre}`); };
+
+// aviso breve "agregado" (refuerzo positivo: el cliente sabe que va bien)
+let toastT = null;
+function avisar(texto) { const el = $('#toast'); el.innerHTML = ICO.ok + esc(texto); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1700); }
 
 // ---------- RESUMEN
 function pintarRevision() {
@@ -567,6 +610,7 @@ function pintarRevision() {
     const th = `<span class="th" style="${p && !l.regalo ? bg(p.foto) : ''}">${l.regalo ? '★' : (p && p.foto ? '' : esc(l.nombre[0]))}</span>`;
     return `<div class="ln-p${l.regalo ? ' regalo' : ''}">${th}<div class="i"><span class="n dsp">${esc(l.nombre)}</span>
       <span class="x">${esc([l.variante, ...l.extras.map(e => '+ ' + e.nombre)].filter(Boolean).join(' · ') || (l.regalo ? 'regalo de la casa' : ''))}</span>
+      ${l.componentes ? `<span class="comp">${l.componentes.map(esc).join('<br>')}</span>` : ''}
       ${l.regalo ? '' : `<div class="stepper"><button data-k="${l.key}" data-d="-1" aria-label="Quitar uno">${ICO.menos}</button><b>${l.cant}</b><button data-k="${l.key}" data-d="1" aria-label="Agregar uno">${ICO.mas}</button></div>`}</div>
       <span class="p dsp num">${l.regalo ? 'Gratis' : dinero(l.unit * l.cant)}</span></div>`;
   }).join('');
@@ -575,9 +619,9 @@ function pintarRevision() {
 }
 const llaveVista = x => x.tipo === 'combo' ? 'combo' : x.tipo + (x.id || '');
 $('#aPagar').onclick = () => {
-  const s = carrito.sugerencias().filter(x => !vistos.has(llaveVista(x)));
+  const s = carrito.sugerencias({ stats, max: 4 }).filter(x => !vistos.has(llaveVista(x))).slice(0, 3);
   if (!s.length) return ir('pago');
-  ofertas = s; s.forEach(x => vistos.add(llaveVista(x)));
+  ofertas = s; s.forEach(x => { vistos.add(llaveVista(x)); contarSug(x, 'vistas'); });
   pintarOfertas(); ir('ofertas');
 };
 
@@ -588,11 +632,11 @@ function pintarOfertas() {
     <div class="ft" style="${bg(o.foto)}">${o.foto ? '' : ICO.plato}</div>
     <div class="tx"><div class="tt dsp">${esc(o.titulo)}</div><div class="ds">${esc(o.texto)}</div>
     ${o.variantes && !o.hecho ? `<div class="vs">${o.variantes.opciones.map(v => `<button data-i="${i}" data-v="${v.id}" class="${(o.elegida || o.variante) === v.id ? 'on' : ''}">${esc(v.nombre)}</button>`).join('')}</div>` : ''}
-    <div class="add"><button data-add="${i}">${o.hecho ? ICO.ok + 'Agregado' : ICO.mas + dinero(o.precio)}</button></div></div></div>`).join('');
+    <div class="add"><button data-add="${i}">${o.hecho ? ICO.ok + (o.ahorro ? 'Cambiado' : 'Agregado') : o.ahorro ? 'Ahorra ' + dinero(-o.precio) : ICO.mas + dinero(o.precio)}</button></div></div></div>`).join('');
   $$('#ofs [data-v]').forEach(b => b.onclick = () => { ofertas[b.dataset.i].elegida = b.dataset.v; pintarOfertas(); });
   $$('#ofs [data-add]').forEach(b => b.onclick = () => {
     const o = ofertas[b.dataset.add]; if (o.hecho) return;
-    carrito.aceptar(o, o.elegida); o.hecho = true;
+    carrito.aceptar(o, o.elegida); o.hecho = true; contarSug(o, 'aceptadas');
     const llave = x => x.tipo + (x.id || ''), vigentes = new Set(carrito.sugerencias().map(llave));
     ofertas = ofertas.filter(x => x.hecho || vigentes.has(llave(x)));
     pintarOfertas(); tocar();
@@ -610,16 +654,24 @@ $$('[data-pago]').forEach(b => b.onclick = () => {
   pin = ''; pintarPin(); $('#termMonto').textContent = dinero(carrito.subtotal()); ir('terminal');
 });
 // Piloto: el personal confirma que la terminal aprobó. Siguiente paso: webhook de Mercado Pago Point.
-let pin = '';
+let pin = '', fallos = 0, revisando = false;
+$('#pinDots').innerHTML = '<i></i>'.repeat(Math.max(4, PIN.length));
 $('#tecl').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'←'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('');
 $$('#tecl [data-k]').forEach(b => b.onclick = () => {
+  if (revisando || $('#personal').classList.contains('bloq')) return; // bloqueado: no acepta nada
   const k = b.dataset.k;
-  pin = k === '←' ? pin.slice(0, -1) : (pin + k).slice(0, 4);
+  pin = k === '←' ? pin.slice(0, -1) : (pin + k).slice(0, PIN.length);
   pintarPin(); tocar();
-  if (pin.length === 4) setTimeout(() => {
-    if (pin === String(C.pinPersonal)) cerrar('pagado');
-    else { pin = ''; pintarPin(); $('#pinDots').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260}); }
-  }, 150);
+  if (pin.length === PIN.length) { revisando = true; setTimeout(() => {
+    revisando = false;
+    if (pin === PIN) { fallos = 0; $('#avisoPin').textContent = ''; return cerrar('pagado'); }
+    pin = ''; pintarPin(); fallos++;
+    $('#pinDots').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260});
+    if (fallos >= 3) { // bloqueo contra quien intente adivinar el PIN
+      $('#personal').classList.add('bloq'); let s = 30;
+      const t0 = setInterval(() => { $('#avisoPin').textContent = `Bloqueado · espera ${s--}s`; if (s < 0) { clearInterval(t0); fallos = 0; $('#personal').classList.remove('bloq'); $('#avisoPin').textContent = ''; } }, 1000);
+    } else $('#avisoPin').textContent = 'PIN incorrecto';
+  }, 150); }
 });
 function pintarPin() { $$('#pinDots i').forEach((i, n) => i.classList.toggle('f', n < pin.length)); }
 
@@ -629,15 +681,18 @@ function siguienteTurno() {
   if (t.dia !== hoy) { t.dia = hoy; t.n = 0; }
   t.n++; guardar(KEY + ':turno', t); return t.n;
 }
+let cerrando = false;
 function cerrar(estado) {
+  if (cerrando || !carrito.piezas()) return; // un doble toque no crea dos pedidos
+  cerrando = true;
   const turno = siguienteTurno();
   const pedido = {
     id: Date.now().toString(36), ts: Date.now(), turno, donde, pago, estado,
     total: carrito.subtotal(), extra: carrito.ventaExtra(),
     segundos: Math.round((Date.now() - inicio) / 1000),
-    lineas: carrito.lineas.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, unit: l.unit, variante: l.variante, extras: l.extras.map(e => e.nombre), origen: l.origen, regalo: l.regalo })),
+    lineas: carrito.lineas.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, unit: l.unit, variante: l.variante, extras: l.extras.map(e => e.nombre), origen: l.origen, regalo: l.regalo, ...(l.componentes ? { componentes: l.componentes } : {}) })),
   };
-  const ps = leer(KEY + ':pedidos', []); ps.push(pedido); guardar(KEY + ':pedidos', ps);
+  guardarPedido(pedido);
   $('#turnoNum').textContent = dos(turno);
   $('#turnoAviso').textContent = estado === 'pagado' ? 'Pagado · toma tu ticket' : 'Paga en barra con tu ticket';
   $('#turnoTexto').textContent = donde === 'aqui' ? 'siéntate, te lo llevamos cuando esté listo' : 'te llamamos por tu número cuando esté listo';
@@ -645,8 +700,9 @@ function cerrar(estado) {
 }
 function imprimir(p) {
   const fecha = new Date(p.ts).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
-  const filas = p.lineas.map(l => `<tr><td>${l.cant} ${esc(l.nombre)}${l.variante ? ' (' + esc(l.variante) + ')' : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + esc(e)).join('')}</td><td>${l.regalo ? 'REGALO' : dinero(l.unit * l.cant)}</td></tr>`).join('');
-  const cocina = p.lineas.map(l => `<tr><td><b>${l.cant} × ${esc(l.nombre.toUpperCase())}</b>${l.variante ? ' · ' + esc(l.variante) : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + esc(e.toUpperCase())).join('')}</td><td></td></tr>`).join('');
+  const comp = l => (l.componentes || []).map(x => '<br>&nbsp;&nbsp;· ' + esc(x)).join('');
+  const filas = p.lineas.map(l => `<tr><td>${l.cant} ${esc(l.nombre)}${l.variante ? ' (' + esc(l.variante) + ')' : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + esc(e)).join('')}${comp(l)}</td><td>${l.regalo ? 'REGALO' : dinero(l.unit * l.cant)}</td></tr>`).join('');
+  const cocina = p.lineas.map(l => `<tr><td><b>${l.cant} × ${esc(l.nombre.toUpperCase())}</b>${l.variante ? ' · ' + esc(l.variante) : ''}${l.extras.map(e => '<br>&nbsp;&nbsp;+ ' + esc(e.toUpperCase())).join('')}${(l.componentes || []).map(x => '<br>&nbsp;&nbsp;· ' + esc(x.toUpperCase())).join('')}</td><td></td></tr>`).join('');
   $('#ticket').innerHTML = `
     <div class="corte"><div class="c"><b>${esc(C.nombre)}</b><br>${fecha}</div><br>
       <div class="c">TU NÚMERO</div><div class="c big">${dos(p.turno)}</div>
@@ -665,7 +721,7 @@ function cuentaAtras() {
 }
 $('#otro').onclick = () => reiniciar();
 function reiniciar() {
-  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null;
+  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null; cerrando = false; pin = ''; masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
   catActiva = C.categorias[0] && C.categorias[0].id;
   $$('.modal').forEach(m => m.classList.remove('on')); $('#lista').scrollTop = 0; ir('portada');
 }

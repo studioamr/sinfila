@@ -53,6 +53,11 @@ td.n,th.n{text-align:right}
 .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e8f3ec;color:var(--bien)}
 .pill.c{background:#fde9e3;color:var(--acento)}
 .vacio{color:var(--suave);padding:20px 0;text-align:center}
+.alerta-pin{background:#fff4d6;border:1px solid #e9cf74;color:#5c4400;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.horas{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+.horas div{flex:1;background:var(--acento);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.horas div.cero{background:var(--linea)}
+.ejeh{display:flex;gap:3px;font-size:10px;color:var(--suave);margin-top:4px}.ejeh span{flex:1;text-align:center}
 .ajustes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end}
 .ajustes label{font-size:12px;font-weight:600;color:var(--suave);display:grid;gap:6px}
 .ajustes input{border:1px solid var(--linea);border-radius:10px;padding:10px;background:#fff}
@@ -71,7 +76,7 @@ td.n,th.n{text-align:right}
 <div id="candado"><div class="c">
   <div class="sello" style="justify-content:center"><span class="d" data-nombre></span></div>
   <h2 class="d">Panel del dueño</h2><p>Escribe el PIN del personal</p>
-  <input id="pin" type="password" inputmode="numeric" maxlength="4" autofocus>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autofocus>
 </div></div>
 
 <div class="w">
@@ -83,6 +88,7 @@ td.n,th.n{text-align:right}
   <h1 class="d">Lo que el kiosco hizo por tu negocio</h1>
   <p class="lead">Cada número sale de los pedidos reales de esta pantalla. El ticket de antes lo pusiste tú en Ajustes.</p>
 
+  <div class="alerta-pin" id="alertaPin" hidden>El PIN sigue siendo el de fábrica (1234). Cualquiera que lo vea puede marcar un pedido como pagado: cámbialo en <a href="editor.html">Editar menú</a>.</div>
   <div class="kpis">
     <div class="k"><small>Ticket promedio</small><b id="kTicket">$0</b><span id="kSubida"></span></div>
     <div class="k"><small>Venta que agregó el kiosco</small><b id="kExtra">$0</b><span id="kTasa"></span></div>
@@ -97,6 +103,15 @@ td.n,th.n{text-align:right}
     <div class="cuenta" id="cuenta"></div>
   </div>
 
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="k"><small>Por cobrar en barra</small><b id="kCobrar">$0</b><span id="kCobrarN"></span></div>
+    <div class="k"><small>Para llevar</small><b id="kLlevar">0%</b><span>de los pedidos</span></div>
+    <div class="k"><small>Sugerencia que más funciona</small><b id="kSug" style="font-size:20px;line-height:1.2">—</b><span id="kSugTxt"></span></div>
+  </div>
+  <div class="dos" style="margin-bottom:12px">
+    <div class="card"><h3 class="d">Ventas por hora</h3><div class="horas" id="horas"></div><div class="ejeh" id="ejeh"></div></div>
+    <div class="card"><h3 class="d">Sugerencias del kiosco</h3><div id="sugs"></div></div>
+  </div>
   <div class="dos">
     <div class="card"><h3 class="d">Lo que más se pide</h3><div id="top"></div></div>
     <div class="card"><h3 class="d">Últimos pedidos</h3><div id="ult"></div></div>
@@ -127,7 +142,10 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 for (const [k, v] of Object.entries(C.tema)) document.documentElement.style.setProperty('--' + k, v);
 $('#nomCliente').textContent = C.nombre; document.title = C.nombre + ' · Panel';
 
-$('#pin').oninput = e => { if (e.target.value === C.pinPersonal) { $('#candado').remove(); pintar(); } else if (e.target.value.length === 4) e.target.value = ''; };
+const PIN = String(C.pinDueno || C.pinPersonal || '');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+$('#pin').oninput = e => { if (e.target.value === PIN) { $('#candado').remove(); pintar(); } else if (e.target.value.length >= PIN.length) e.target.value = ''; };
+$('#alertaPin').hidden = String(C.pinPersonal) !== '1234';
 
 const aj = Object.assign({ base: C.ticketBase, sueldo: C.sueldoCajero, margen: 60 }, leer(KEY + ':ajustes', {}));
 $('#aBase').value = aj.base; $('#aSueldo').value = aj.sueldo; $('#aMargen').value = aj.margen;
@@ -164,7 +182,18 @@ function pintar() {
   const cuenta = {};
   for (const p of ped.filter(p => p.ts >= desde)) for (const l of p.lineas) if (!l.regalo) cuenta[l.nombre] = (cuenta[l.nombre] || 0) + l.cant;
   const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 6), max = top.length ? top[0][1] : 1;
-  $('#top').innerHTML = top.length ? `<table>${top.map(([n, c]) => `<tr><td>${n}<div class="barra"><i style="width:${c / max * 100}%"></i></div></td><td class="n">${c}</td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
+  $('#kCobrar').textContent = dinero(m.montoPorCobrar);
+  $('#kCobrarN').textContent = `${m.porCobrar} pedido${m.porCobrar === 1 ? '' : 's'} en efectivo`;
+  $('#kLlevar').textContent = Math.round(m.paraLlevar * 100) + '%';
+  const maxH = Math.max(1, ...m.porHora), horas = m.porHora.map((v, h) => ({ v, h })).filter(x => x.h >= 7 && x.h <= 23);
+  $('#horas').innerHTML = horas.map(x => `<div class="${x.v ? '' : 'cero'}" style="height:${x.v / maxH * 100}%" title="${x.h}:00 · ${dinero(x.v)}"></div>`).join('');
+  $('#ejeh').innerHTML = horas.map(x => `<span>${x.h % 3 === 0 ? x.h : ''}</span>`).join('');
+  const st = leer(KEY + ':sugerencias', {}), nombreSug = k => { const [tipo, id] = k.split(':'); const p = C.productos.find(x => x.id === id) || (C.extras && C.extras.extra && C.extras.extra.opciones.find(o => o.id === id)); return (tipo === 'combo' ? 'Combo: ' : tipo === 'extra' ? 'Extra: ' : '') + (p ? p.nombre : id); };
+  const sugs = Object.entries(st).filter(([, v]) => v.vistas).map(([k, v]) => ({ k, ...v, tasa: v.aceptadas / v.vistas })).sort((a, b) => b.tasa - a.tasa || b.vistas - a.vistas);
+  $('#sugs').innerHTML = sugs.length ? `<table><tr><th>Sugerencia</th><th class="n">Vista</th><th class="n">Aceptada</th><th class="n">%</th></tr>${sugs.slice(0, 8).map(s => `<tr><td>${esc(nombreSug(s.k))}</td><td class="n">${s.vistas}</td><td class="n">${s.aceptadas}</td><td class="n"><b>${Math.round(s.tasa * 100)}%</b></td></tr>`).join('')}</table>` : '<div class="vacio">Aún no se ha mostrado ninguna sugerencia</div>';
+  $('#kSug').textContent = sugs.length ? nombreSug(sugs[0].k) : '—';
+  $('#kSugTxt').textContent = sugs.length ? `la acepta el ${Math.round(sugs[0].tasa * 100)}% de quienes la ven` : '';
+  $('#top').innerHTML = top.length ? `<table>${top.map(([n, c]) => `<tr><td>${esc(n)}<div class="barra"><i style="width:${c / max * 100}%"></i></div></td><td class="n">${c}</td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
 
   const ult = ped.filter(p => p.ts >= desde).slice(-8).reverse();
   $('#ult').innerHTML = ult.length ? `<table><tr><th>#</th><th>Hora</th><th>Pago</th><th class="n">Extra</th><th class="n">Total</th></tr>${ult.map(p => `<tr>
@@ -179,14 +208,14 @@ $('#csv').onclick = () => {
   const ped = leer(KEY + ':pedidos', []);
   const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'productos']].concat(ped.map(p => [
     new Date(p.ts).toISOString(), p.turno, p.donde, p.pago, p.estado, p.total, p.extra, p.segundos,
-    p.lineas.map(l => `${l.cant}x ${l.nombre}${l.extras.length ? ' +' + l.extras.join('+') : ''}`).join(' | ')]));
+    p.lineas.map(l => `${l.cant}x ${l.nombre}${l.variante ? ' (' + l.variante + ')' : ''}${l.extras.length ? ' +' + l.extras.join('+') : ''}${l.componentes ? ' [' + l.componentes.join(', ') + ']' : ''}${l.regalo ? ' REGALO' : ''}`).join(' | ')]));
   const csv = filas.map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
   a.download = `kioskito-${C.id}-pedidos.csv`; a.click();
 };
 $('#borrar').onclick = () => {
   if (!confirm('¿Borrar todos los pedidos guardados en esta pantalla? No se puede deshacer.')) return;
-  localStorage.removeItem(KEY + ':pedidos'); localStorage.removeItem(KEY + ':abandonos'); localStorage.removeItem(KEY + ':turno'); pintar();
+  ['pedidos', 'abandonos', 'turno', 'sugerencias'].forEach(k => localStorage.removeItem(KEY + ':' + k)); pintar();
 };
 })();
 </script>
