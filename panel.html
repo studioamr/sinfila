@@ -41,6 +41,8 @@ h1{font-size:34px;margin-bottom:6px}
 .cuenta div{display:flex;justify-content:space-between;border-bottom:1px dashed #3a3a3a;padding-bottom:8px;font-size:14px}
 .cuenta .t{border:0;font-size:20px;font-weight:800;padding-top:4px}
 .cuenta .t b{color:#7fd39f}.cuenta .neg b{color:#ff9a7f}
+#cajaEf div{border-bottom-color:var(--linea)}#cajaEf .t b{color:var(--bien)}#cajaEf .neg b{color:var(--acento)}
+.nota{font-size:13px;color:var(--suave);margin:-6px 0 12px;line-height:1.5}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:18px}
 .card h3{font-size:18px;margin-bottom:12px}
@@ -115,6 +117,12 @@ td.n,th.n{text-align:right}
   <div class="dos">
     <div class="card"><h3 class="d">Lo que más se pide</h3><div id="top"></div></div>
     <div class="card"><h3 class="d">Últimos pedidos</h3><div id="ult"></div></div>
+  </div>
+
+  <div class="card" id="cajaCard" style="margin-top:12px" hidden><h3 class="d">Efectivo en el kiosco</h3>
+    <p class="nota" id="cajaNota"></p>
+    <div class="cuenta" id="cajaEf"></div>
+    <div class="fila" style="margin-top:12px"><button class="btn" id="corte">Ya saqué el dinero (hacer corte)</button></div>
   </div>
 
   <div class="card" style="margin-top:12px"><h3 class="d">Ajustes</h3>
@@ -198,20 +206,56 @@ function pintar() {
   $('#top').innerHTML = top.length ? `<table>${top.map(([n, c]) => `<tr><td>${esc(n)}<div class="barra"><i style="width:${c / max * 100}%"></i></div></td><td class="n">${c}</td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
 
   const ult = todos.filter(p => p.ts >= desde).slice(-8).reverse();
-  const pill = p => p.estado !== 'pagado' ? ['c', 'Por cobrar'] : esPrueba(p) ? ['c', 'Prueba'] : p.cobro && p.cobro.orden ? ['', 'Tarjeta · auto'] : ['', 'Tarjeta'];
+  const pill = p => {
+    if (p.estado !== 'pagado') return ['c', 'Por cobrar'];
+    const txt = p.pago === 'efectivo' ? (p.efectivo && p.efectivo.cambio ? 'Efectivo · cambio ' + dinero(p.efectivo.cambio) : 'Efectivo') : p.cobro && p.cobro.orden ? 'Tarjeta · auto' : 'Tarjeta';
+    return esPrueba(p) ? ['c', 'Prueba · ' + txt] : ['', txt];
+  };
   $('#ult').innerHTML = ult.length ? `<table><tr><th>#</th><th>Hora</th><th>Pago</th><th class="n">Extra</th><th class="n">Total</th></tr>${ult.map(p => `<tr>
     <td>${String(p.turno).padStart(2, '0')}</td><td>${new Date(p.ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</td>
     <td><span class="pill ${pill(p)[0]}">${pill(p)[1]}</span></td>
     <td class="n">${p.extra ? '+' + dinero(p.extra) : ''}</td><td class="n"><b>${dinero(p.total)}</b></td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
 
+  pintarCaja();
   $('#imp').textContent = localStorage.getItem('kioskito:imprimir') === 'no' ? 'Impresora: apagada' : 'Impresora: encendida';
 }
+// ---------- efectivo: lo cuenta el servidor del kiosco (solo cuando el panel se abre en el mismo mini PC)
+const esLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '4801';
+const API = new URLSearchParams(location.search).get('cobro') || localStorage.getItem('kioskito:cobro') || (esLocal ? '/api' : null);
+let cajaActual = null, corteArmado = false;
+async function pintarCaja() {
+  if (!API || API === 'no') return;
+  let c; try { const r = await fetch(API + '/efectivo/caja'); if (!r.ok) return; c = await r.json(); } catch { return; }
+  if (c.enCaja == null) return;
+  cajaActual = c;
+  const desde = Date.parse(c.desde) || 0;
+  const cambio = leer(KEY + ':pedidos', []).filter(p => p.ts >= desde && p.efectivo).reduce((a, p) => a + (p.efectivo.cambio || 0), 0);
+  const devs = leer(KEY + ':devoluciones', []).filter(d => d.ts >= desde).reduce((a, d) => a + d.monto, 0);
+  const venta = c.enCaja - cambio - devs;
+  $('#cajaNota').textContent = `Desde ${new Date(desde).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}${c.ultimoCorte ? ` · último corte: ${dinero(c.ultimoCorte.retirado)}` : ''} — el kiosco no da cambio: el cambio y las devoluciones salen de la caja de barra.`;
+  $('#cajaEf').innerHTML = `
+    <div><span>Dentro del kiosco (${c.piezas} billetes y monedas)</span><b>${dinero(c.enCaja)}</b></div>
+    <div><span>Cambio entregado en barra</span><b>−${dinero(cambio)}</b></div>
+    <div><span>Devoluciones en barra</span><b>−${dinero(devs)}</b></div>
+    ${c.sinPedido ? `<div><span>Entró sin pedido (si alguien reclama, es suyo)</span><b>${dinero(c.sinPedido)}</b></div>` : ''}
+    <div class="t ${venta < 0 ? 'neg' : ''}"><span>Venta en efectivo</span><b>${dinero(venta)}</b></div>`;
+  $('#cajaCard').hidden = false;
+  $('#corte').textContent = corteArmado ? `Confirmar: saqué ${dinero(c.enCaja)}` : 'Ya saqué el dinero (hacer corte)';
+}
+$('#corte').onclick = async () => {
+  if (!cajaActual) return;
+  if (!corteArmado) { corteArmado = true; setTimeout(() => { corteArmado = false; pintarCaja(); }, 6000); return pintarCaja(); }
+  corteArmado = false;
+  try { const r = await fetch(API + '/efectivo/caja/corte', { method: 'POST' }); if (!r.ok) alert((await r.json()).mensaje || 'No se pudo hacer el corte'); } catch {}
+  pintarCaja();
+};
 $('#imp').onclick = () => { localStorage.setItem('kioskito:imprimir', localStorage.getItem('kioskito:imprimir') === 'no' ? 'si' : 'no'); pintar(); };
 $('#csv').onclick = () => {
   const ped = leer(KEY + ':pedidos', []);
-  const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'cobro', 'orden_mercado_pago', 'pago_mercado_pago', 'productos']].concat(ped.map(p => [
+  const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'cobro', 'orden_mercado_pago', 'pago_mercado_pago', 'efectivo_recibido', 'cambio', 'productos']].concat(ped.map(p => [
     new Date(p.ts).toISOString(), p.turno, p.donde, p.pago, p.estado, p.total, p.extra, p.segundos,
-    !p.cobro ? (p.estado === 'pagado' ? 'pin' : '') : p.cobro.prueba ? 'prueba' : p.cobro.manual ? 'pin' : 'automatico', p.cobro && p.cobro.orden || '', p.cobro && p.cobro.pago || '',
+    !p.cobro ? (p.estado === 'pagado' ? 'pin' : '') : p.cobro.prueba ? 'prueba' : p.cobro.manual ? 'pin' : p.cobro.proveedor === 'efectivo' ? 'efectivo' : 'automatico', p.cobro && p.cobro.orden || '', p.cobro && p.cobro.pago || '',
+    p.efectivo ? p.efectivo.recibido : '', p.efectivo ? p.efectivo.cambio : '',
     p.lineas.map(l => `${l.cant}x ${l.nombre}${l.variante ? ' (' + l.variante + ')' : ''}${l.extras.length ? ' +' + l.extras.join('+') : ''}${l.componentes ? ' [' + l.componentes.join(', ') + ']' : ''}${l.regalo ? ' REGALO' : ''}`).join(' | ')]));
   const csv = filas.map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
@@ -219,7 +263,7 @@ $('#csv').onclick = () => {
 };
 $('#borrar').onclick = () => {
   if (!confirm('¿Borrar todos los pedidos guardados en esta pantalla? No se puede deshacer.')) return;
-  ['pedidos', 'abandonos', 'turno', 'sugerencias'].forEach(k => localStorage.removeItem(KEY + ':' + k)); pintar();
+  ['pedidos', 'abandonos', 'turno', 'sugerencias', 'devoluciones'].forEach(k => localStorage.removeItem(KEY + ':' + k)); pintar();
 };
 })();
 </script>

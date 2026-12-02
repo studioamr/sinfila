@@ -30,6 +30,7 @@ if (-not $node) {
   Ojo 'No encontre la carpeta cobro junto al instalador. Copia la carpeta completa del proyecto.'
 } else {
   Copy-Item "$fuente\servidor.js" "$dir\cobro\servidor.js" -Force
+  Copy-Item "$fuente\efectivo.js" "$dir\cobro\efectivo.js" -Force
   if (-not (Test-Path "$dir\cobro\config.json")) { Copy-Item "$fuente\config.ejemplo.json" "$dir\cobro\config.json" }
   $conCobro = $true
   Ok "Servidor de cobro en $dir\cobro (Node: $node)"

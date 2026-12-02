@@ -9,7 +9,8 @@
 //     caiga el internet y para que el navegador hable con este servidor sin pedir permisos.
 //
 //   node servidor.js                 arranca con config.json
-//   node servidor.js --simular       arranca con una terminal de mentira (no cobra nada)
+//   node servidor.js --simular       arranca con terminal y aceptador de efectivo de mentira (no cobra nada)
+//   node servidor.js --simular-efectivo   solo el efectivo de mentira
 //   node servidor.js terminales      lista las terminales de la cuenta de Mercado Pago
 //   node servidor.js pdv <id>        deja una terminal en modo PDV (la controla el kiosco)
 //
@@ -196,6 +197,10 @@ const sim = {
   },
 };
 
+// ---------- efectivo (billetero + monedero por Arduino; ver efectivo.js)
+const { crearEfectivo } = require('./efectivo');
+const efectivo = crearEfectivo({ cfg: cfg.efectivo || {}, dir: DIR, anotar, simular: SIMULAR || args.includes('--simular-efectivo') || (cfg.efectivo && cfg.efectivo.simular === true) });
+
 // ---------- copia local del kiosco (sirve aunque no haya internet)
 const COPIA = path.join(DIR, 'copia');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -269,7 +274,15 @@ const servidor = http.createServer(async (req, res) => {
   const partes = url.pathname.split('/').filter(Boolean).slice(1); // ['cobros', id, accion]
   try {
     let d;
-    if (req.method === 'GET' && partes[0] === 'salud') d = { ok: MODO !== 'sin-configurar', modo: MODO, terminal: cfg.terminalId ? String(cfg.terminalId).replace(/^(.*?)(.{4})$/, '…$2') : null, version: 1 };
+    const E = partes[0] === 'efectivo';
+    if (req.method === 'GET' && partes[0] === 'salud') d = { ok: MODO !== 'sin-configurar', modo: MODO, terminal: cfg.terminalId ? String(cfg.terminalId).replace(/^(.*?)(.{4})$/, '…$2') : null, efectivo: efectivo.salud(), version: 2 };
+    else if (E && req.method === 'GET' && partes.length === 1) d = efectivo.salud();
+    else if (E && req.method === 'POST' && partes[1] === 'sesiones' && partes.length === 2) d = efectivo.abrir(await leerCuerpo(req));
+    else if (E && req.method === 'GET' && partes[1] === 'sesiones' && partes.length === 3) d = efectivo.consultar(partes[2]);
+    else if (E && req.method === 'POST' && partes[1] === 'sesiones' && partes[3] === 'cancelar') d = efectivo.cancelar(partes[2]);
+    else if (E && req.method === 'POST' && partes[1] === 'simular') d = efectivo.simularPieza((await leerCuerpo(req)).valor);
+    else if (E && req.method === 'GET' && partes[1] === 'caja') d = efectivo.estadoCaja();
+    else if (E && req.method === 'POST' && partes[1] === 'caja' && partes[2] === 'corte') d = efectivo.corte();
     else if (req.method === 'POST' && partes[0] === 'cobros' && partes.length === 1) d = await crearCobro(await leerCuerpo(req));
     else if (req.method === 'GET' && partes[0] === 'cobros' && partes.length === 2) d = await consultar(partes[1]);
     else if (req.method === 'POST' && partes[0] === 'cobros' && partes[2] === 'cancelar') d = await cancelarCobro(partes[1]);
@@ -303,7 +316,8 @@ else if (args[0] === 'terminales' || args[0] === 'pdv') comando().catch(e => { c
 else {
   servidor.listen(cfg.puerto, '127.0.0.1', () => {
     const txt = { simulado: 'SIMULADO (terminal de mentira, no cobra nada)', 'prueba-mp': 'PRUEBA de Mercado Pago (no mueve dinero)', mercadopago: 'MERCADO PAGO · cobro real', 'sin-configurar': 'SIN CONFIGURAR (el personal confirma con PIN)' }[MODO];
-    console.log(`\n  Kioskito · servidor del kiosco\n  Kiosco:  http://127.0.0.1:${cfg.puerto}/kiosko.html\n  Cobro:   ${txt}\n`);
+    const ef = { simulado: 'SIMULADO (aceptador de mentira)', serial: 'billetero y monedero en ' + (cfg.efectivo && cfg.efectivo.puerto), apagado: 'sin aceptador (se paga en barra)' }[efectivo.modo];
+    console.log(`\n  Kioskito · servidor del kiosco\n  Kiosco:   http://127.0.0.1:${cfg.puerto}/kiosko.html\n  Tarjeta:  ${txt}\n  Efectivo: ${ef}\n`);
     precargar();
   });
   servidor.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `El puerto ${cfg.puerto} ya está en uso (¿ya está corriendo otro servidor del kiosco?)` : e.message); process.exit(1); });

@@ -270,6 +270,22 @@ svg{display:block}
 .btn-sec:first-child{background:var(--tinta);color:var(--crema)}
 .prueba{margin-bottom:2.4cqw;background:var(--resalta);color:var(--tinta);font-size:2.4cqw;font-weight:700;letter-spacing:.06em;padding:1.6cqw 3cqw}
 .ver-personal{opacity:.55;text-decoration:underline;text-underline-offset:.8cqw}
+/* efectivo */
+.barra-lnk{align-self:center;margin:2.4cqw 0 3cqw;font-size:2.6cqw}
+.barra-lnk[hidden]{display:none}
+.centro.ef{gap:2.2cqw}
+.centro.ef .monto{font-size:22cqw;line-height:.9}
+.ef-barra{width:78cqw;height:2.6cqw;border:.3cqw solid var(--tinta);margin-top:1cqw}
+.ef-barra i{display:block;height:100%;width:0;background:var(--acento);transition:width .35s}
+.ef-cifras{display:flex;width:78cqw;justify-content:space-between;text-align:left}
+.ef-cifras>div{display:flex;flex-direction:column;gap:.6cqw}
+.ef-cifras .faltan{text-align:right}
+.ef-cifras b{font-size:13cqw;line-height:.9;color:var(--tinta)}
+.ef-cifras .faltan b{color:var(--acento2)}
+.ef-cambio{font-size:2.3cqw;color:var(--suave);letter-spacing:.05em;border-top:.3cqw solid var(--linea);padding-top:2.4cqw;width:78cqw}
+.ef-cambio[hidden]{display:none}
+.centro.ef.devol .ef-barra,.centro.ef.devol .ef-cifras{display:none}
+.centro.ef.devol .monto{color:var(--acento2)}
 #terminal.auto .personal{display:none}#terminal.auto.con-personal .personal{display:flex}
 .personal .aviso-pin{font-family:var(--mono);font-size:2.2cqw;color:var(--acento2);text-transform:uppercase;letter-spacing:.05em;min-height:3cqw}
 
@@ -398,8 +414,9 @@ svg{display:block}
     <div class="resumen"><span class="mono">Total a pagar</span><b class="dsp num" id="pagoTotal">$0</b></div>
     <div class="pagos-op">
       <button class="pago azul" data-pago="tarjeta"><span class="mono">En la terminal de al lado</span><span><span class="dsp" style="display:block">Tarjeta</span><span class="serif it" style="display:block">débito, crédito o sin contacto</span></span><span class="flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-      <button class="pago rojo" data-pago="caja"><span class="mono">En barra</span><span><span class="dsp" style="display:block">Efectivo</span><span class="serif it" style="display:block">toma tu ticket y paga en barra</span></span><span class="flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="pago rojo" data-pago="caja"><span class="mono" id="cajaDonde">En barra</span><span><span class="dsp" style="display:block">Efectivo</span><span class="serif it" style="display:block" id="cajaTxt">toma tu ticket y paga en barra</span></span><span class="flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </div>
+    <button class="lnk subr barra-lnk" id="pagoBarra" hidden>Prefiero pagar en barra</button>
   </section>
 
   <!-- TERMINAL -->
@@ -414,6 +431,22 @@ svg{display:block}
       <div class="term-acc" id="termAcc" hidden><button class="btn-sec" id="termOtra">Intentar otra vez</button><button class="btn-sec" id="termBarra">Pagar en barra</button></div>
       <button class="lnk mono ver-personal" id="verPersonal" hidden>Personal</button>
       <div class="personal" id="personal"><span class="mono">Personal · confirma el cobro</span><div class="pin" id="pinDots"></div><div class="tecl" id="tecl"></div><div class="aviso-pin" id="avisoPin"></div></div>
+    </div>
+  </section>
+
+  <!-- EFECTIVO -->
+  <section class="pant" id="efectivo">
+    <div class="top"><span class="mono" data-marca="linea"></span><button class="lnk" id="efAtras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Otra forma de pago</button></div>
+    <div class="centro ef">
+      <div class="prueba mono" id="efPrueba" hidden>Modo prueba · no es dinero real</div>
+      <span class="mono" id="efEtiqueta">Total a pagar</span>
+      <div class="monto dsp num" id="efTotal">$0</div>
+      <div class="ef-barra"><i id="efBarra"></i></div>
+      <div class="ef-cifras"><div><span class="mono">Llevas</span><b class="dsp num" id="efMetido">$0</b></div><div class="faltan"><span class="mono" id="efFaltanTxt">Faltan</span><b class="dsp num" id="efFaltan">$0</b></div></div>
+      <p class="serif it" id="efTexto">mete tus billetes o monedas en la ranura de abajo</p>
+      <div class="estado-cobro mono" id="efAcepta"></div>
+      <div class="ef-cambio mono" id="efCambio">Si te pasas, te damos el cambio en barra con tu ticket</div>
+      <div class="term-acc" id="efAcc" hidden><button class="btn-sec" id="efTarjeta">Pagar con tarjeta</button><button class="btn-sec" id="efBarraBtn">Pagar en barra</button></div>
     </div>
   </section>
 
@@ -436,6 +469,10 @@ svg{display:block}
     <button class="bp" id="sigo">Sigo pidiendo</button>
   </div></div>
 
+  <div class="modal" id="mEfectivo"><div class="caja">
+    <div class="dsp" id="mEfTitulo">Ya metiste $0</div><p class="serif it">si cancelas, te lo devolvemos en barra con un ticket</p>
+    <div class="fila"><button class="bs" id="efSeguir">Seguir pagando</button><button class="bp" id="efDevolver">Cancelar y devolver</button></div>
+  </div></div>
   <div class="modal" id="mCancelar"><div class="caja">
     <div class="dsp">¿Cancelar tu pedido?</div><p class="serif it">se borra todo lo que llevas</p>
     <div class="fila"><button class="bs" id="noCancelar">No, seguir</button><button class="bp" id="siCancelar">Sí, cancelar</button></div>
@@ -494,7 +531,7 @@ function ir(id) {
   $('#toast').classList.toggle('on', false); // el aviso no se arrastra a otra pantalla
   if (id === 'menu') { pintarCats(); pintarMenu(); }
   if (id === 'revision') pintarRevision();
-  if (id === 'pago') $('#pagoTotal').textContent = dinero(carrito.subtotal());
+  if (id === 'pago') { $('#pagoTotal').textContent = dinero(carrito.subtotal()); pintarOpcionesPago(); }
   tocar();
 }
 $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -666,6 +703,7 @@ $('#ofPagar').onclick = () => ir('pago');
 // ---------- PAGO
 $$('[data-pago]').forEach(b => b.onclick = () => {
   pago = b.dataset.pago;
+  if (pago === 'caja' && efectivoModo) { pago = 'efectivo'; ir('efectivo'); return iniciarEfectivo(); }
   if (pago === 'caja') return cerrar('por cobrar');
   pin = ''; pintarPin(); $('#termMonto').textContent = dinero(carrito.subtotal());
   $('#terminal').classList.remove('con-personal');
@@ -681,7 +719,7 @@ $$('[data-pago]').forEach(b => b.onclick = () => {
 // Así la demo pública no intenta hablar con equipos de la red de quien la visita.
 const esLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '4801';
 const COBRO_API = params.get('cobro') || localStorage.getItem('kioskito:cobro') || (esLocal ? '/api' : 'no');
-let cobroModo = null, cobro = null; // cobroModo: null = sin servidor · 'mercadopago' · 'prueba-mp' · 'simulado'
+let cobroModo = null, cobro = null, efectivoModo = null, efInfo = null, ef = null; // cobroModo: null = sin servidor · 'mercadopago' · 'prueba-mp' · 'simulado'
 async function api(ruta, opc = {}, ms = 8000) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
@@ -692,8 +730,13 @@ async function api(ruta, opc = {}, ms = 8000) {
   } finally { clearTimeout(t); }
 }
 async function revisarCobro() {
-  if (COBRO_API === 'no' || C.cobroAutomatico === false) return (cobroModo = null);
-  try { const s = await api('/salud', {}, 1500); cobroModo = s.ok ? s.modo : null; } catch { cobroModo = null; }
+  if (COBRO_API === 'no') { cobroModo = efectivoModo = null; return null; }
+  try {
+    const s = await api('/salud', {}, 1500);
+    cobroModo = s.ok && C.cobroAutomatico !== false ? s.modo : null;
+    efInfo = s.efectivo || null; efectivoModo = efInfo && efInfo.ok && C.efectivoAutomatico !== false ? efInfo.modo : null;
+  } catch { cobroModo = efectivoModo = null; }
+  pintarOpcionesPago();
   return cobroModo;
 }
 const TEXTO_RECHAZO = {
@@ -813,7 +856,131 @@ async function recuperarCobro() {
     await new Promise(ok => setTimeout(ok, 1600));
   }
 }
-revisarCobro().then(recuperarCobro); setInterval(() => { if (!enCurso()) revisarCobro(); }, 30000);
+revisarCobro().then(recuperarCobro).then(recuperarEfectivo); setInterval(() => { if (!enCurso() && !efEnCurso()) revisarCobro(); }, 30000);
+
+// ---------- EFECTIVO EN EL KIOSCO
+// Billetero + monedero (por un Arduino) conectados al servidor del kiosco. No dan cambio: el cambio
+// se entrega en barra con el ticket. Sin aceptador, "Efectivo" sigue siendo pagar en barra.
+function pintarOpcionesPago() {
+  $('#cajaDonde').textContent = efectivoModo ? 'Aquí mismo' : 'En barra';
+  $('#cajaTxt').textContent = efectivoModo ? 'billetes y monedas · el cambio te lo damos en barra' : 'toma tu ticket y paga en barra';
+  $('#pagoBarra').hidden = !efectivoModo;
+}
+const efEnCurso = () => ef && !ef.fin;
+const rangoPesos = xs => xs && xs.length ? (xs.length === 1 ? '$' + xs[0] : `$${Math.min(...xs)} a $${Math.max(...xs)}`) : '';
+function pintarEf(r, fase) {
+  const monto = ef ? ef.monto : r.monto, metido = r.insertado || 0, faltan = Math.max(0, monto - metido);
+  const devol = fase === 'devolucion';
+  $('#efectivo .centro').classList.toggle('devol', devol);
+  $('#efEtiqueta').textContent = devol ? 'Te devolvemos en barra' : 'Total a pagar';
+  $('#efTotal').textContent = dinero(devol ? metido : monto);
+  $('#efMetido').textContent = dinero(metido);
+  $('#efFaltan').textContent = dinero(faltan);
+  $('#efBarra').style.width = Math.min(100, metido / monto * 100) + '%';
+  const T = {
+    abriendo: 'un momento, estamos preparando el aceptador',
+    abierta: metido ? '¡vas bien! sigue metiendo billetes o monedas' : 'mete tus billetes o monedas en la ranura de abajo',
+    reconectando: 'reconectando con el aceptador…',
+    error: 'el aceptador de efectivo no responde',
+    devolucion: 'toma tu ticket y entrégalo en barra',
+  };
+  $('#efTexto').textContent = T[fase || 'abierta'];
+  $('#efAcepta').textContent = fase === 'error' ? 'Paga con tarjeta o en barra' : fase === 'devolucion' ? 'Se canceló tu pedido' : efInfo ? `Billetes de ${rangoPesos(efInfo.billetes)} · monedas de ${rangoPesos(efInfo.monedas)}` : '';
+  $('#efCambio').hidden = fase === 'error' || fase === 'devolucion';
+  $('#efAcc').hidden = fase !== 'error';
+    $('#efPrueba').hidden = efectivoModo === 'serial';
+  $('#efAtras').disabled = fase === 'devolucion';
+}
+async function iniciarEfectivo() {
+  const monto = carrito.subtotal();
+  const ref = (C.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30) || 'kiosco') + '-' + Date.now().toString(36);
+  const yo = ef = { ref, monto, insertado: 0, red: 0, ultimo: Date.now() };
+  pintarEf({ insertado: 0 }, 'abriendo'); tocar();
+  guardar(KEY + ':efectivoPendiente', { ref, ts: Date.now(), pedido: armarPedido('pagado', { id: ref.split('-').pop() }) });
+  try {
+    const r = await api('/efectivo/sesiones', { method: 'POST', body: JSON.stringify({ monto, referencia: ref }) });
+    if (ef !== yo) { api('/efectivo/sesiones/' + r.id + '/cancelar', { method: 'POST' }).catch(() => {}); return; }
+    yo.id = r.id; guardar(KEY + ':efectivoPendiente', { ...leer(KEY + ':efectivoPendiente', {}), id: r.id });
+    seguirEf(r);
+  } catch {
+    if (ef !== yo) return;
+    yo.fin = true; localStorage.removeItem(KEY + ':efectivoPendiente');
+    pintarEf({ insertado: 0 }, 'error');
+  }
+}
+function seguirEf(r) {
+  if (!ef || ef.id !== r.id || ef.fin) return;
+  clearTimeout(ef.timer);
+  if (r.insertado > ef.insertado) { ef.ultimo = Date.now(); tocar(); $('#efMetido').animate([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 300 }); }
+  ef.insertado = r.insertado; ef.red = 0;
+  if (r.estado === 'completa') return efPagado(r);
+  if (r.estado === 'cancelada') return efDevolver(r);
+  if ($('#mEfectivo').classList.contains('on')) $('#mEfTitulo').textContent = 'Ya metiste ' + dinero(r.insertado);
+  pintarEf(r);
+  ef.timer = setTimeout(sondearEf, 500);
+}
+async function sondearEf() {
+  if (!efEnCurso() || !ef.id) return;
+  const yo = ef;
+  try { const r = await api('/efectivo/sesiones/' + encodeURIComponent(yo.id), {}, 4000); if (ef === yo) seguirEf(r); }
+  catch { if (ef !== yo || yo.fin) return; yo.red++; pintarEf({ insertado: yo.insertado }, 'reconectando'); yo.timer = setTimeout(sondearEf, 1500); }
+}
+function efPagado(r) {
+  const yo = ef; yo.fin = true; clearTimeout(yo.timer);
+  localStorage.removeItem(KEY + ':efectivoPendiente'); $('#mEfectivo').classList.remove('on');
+  cerrar('pagado', { id: yo.ref.split('-').pop(), pago: 'efectivo', efectivo: { recibido: r.insertado, cambio: r.cambio },
+    cobro: { proveedor: 'efectivo', sesion: r.id, ...(efectivoModo !== 'serial' ? { prueba: true } : {}) } });
+}
+// cancelar con dinero adentro: se devuelve en barra con un ticket
+function efDevolver(r) {
+  const yo = ef; if (yo) { yo.fin = true; clearTimeout(yo.timer); }
+  localStorage.removeItem(KEY + ':efectivoPendiente'); $('#mEfectivo').classList.remove('on');
+  if (!r.devolver) { ef = null; return ir('pago'); }
+  const dev = { id: (yo ? yo.ref : r.referencia || '').split('-').pop() || Date.now().toString(36), ts: Date.now(), monto: r.devolver, sesion: r.id, pedido: carrito.subtotal(), ...(efectivoModo !== 'serial' ? { prueba: true } : {}) };
+  const ds = leer(KEY + ':devoluciones', []); ds.push(dev); guardar(KEY + ':devoluciones', ds.slice(-500));
+  pintarEf({ insertado: r.devolver }, 'devolucion');
+  imprimirDevolucion(dev);
+  clearTimeout(reloj); reloj = setTimeout(reiniciar, 9000);
+}
+async function cancelarEf(motivo) {
+  if (!efEnCurso()) { ef = null; return ir('pago'); }
+  const yo = ef; clearTimeout(yo.timer);
+  if (!yo.id) { yo.fin = true; ef = null; return ir('pago'); }
+  try { const r = await api('/efectivo/sesiones/' + encodeURIComponent(yo.id) + '/cancelar', { method: 'POST' }); if (ef !== yo) return;
+    if (r.estado === 'completa') return efPagado(r); // justo terminó de pagar: el pedido cuenta
+    efDevolver(r);
+  } catch { if (ef === yo && !yo.fin) { pintarEf({ insertado: yo.insertado }, 'reconectando'); yo.timer = setTimeout(sondearEf, 1500); } }
+}
+$('#efAtras').onclick = () => {
+  if (!efEnCurso()) { ef = null; return ir('pago'); }
+  if (ef.insertado > 0) { $('#mEfTitulo').textContent = 'Ya metiste ' + dinero(ef.insertado); return $('#mEfectivo').classList.add('on'); }
+  cancelarEf();
+};
+$('#efSeguir').onclick = () => { $('#mEfectivo').classList.remove('on'); tocar(); };
+$('#efDevolver').onclick = () => cancelarEf('cliente');
+$('#efTarjeta').onclick = () => { ef = null; $$('[data-pago=tarjeta]')[0].click(); };
+$('#efBarraBtn').onclick = $('#pagoBarra').onclick = () => { ef = null; pago = 'caja'; cerrar('por cobrar'); };
+function imprimirDevolucion(d) {
+  const fecha = new Date(d.ts).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+  $('#ticket').innerHTML = `<div><div class="c"><b>${esc(C.nombre)}</b><br>${fecha}</div><br>
+    <div class="c">DEVOLUCIÓN DE EFECTIVO</div><div class="c big">${dinero(d.monto)}</div>
+    <div class="c">${d.prueba ? '*** PRUEBA · NO ES DINERO REAL ***<br>' : ''}Pedido cancelado. Entrega este ticket en barra<br>y te devolvemos tu dinero.<br><br>Folio ${esc(d.id)}<br><small>Kioskito · by NORTHPOINT Robotics</small></div></div>`;
+  if (IMPRIMIR) setTimeout(() => window.print(), 300);
+}
+// si el kiosco se recargó a media compra en efectivo: si ya completó, entrega el pedido; si no, devuelve lo metido
+async function recuperarEfectivo() {
+  const p = leer(KEY + ':efectivoPendiente', null);
+  if (!p || !p.id) return localStorage.removeItem(KEY + ':efectivoPendiente');
+  if (!efectivoModo) return;
+  let r; try { r = await api('/efectivo/sesiones/' + encodeURIComponent(p.id)); } catch (e) { if (e.http === 404) localStorage.removeItem(KEY + ':efectivoPendiente'); return; }
+  if (r.estado === 'abierta') { try { r = await api('/efectivo/sesiones/' + encodeURIComponent(p.id) + '/cancelar', { method: 'POST' }); } catch { return; } }
+  localStorage.removeItem(KEY + ':efectivoPendiente');
+  if (r.estado === 'completa' && !cerrando) { cerrando = true; entregar({ ...p.pedido, ts: Date.now(), pago: 'efectivo', efectivo: { recibido: r.insertado, cambio: r.cambio }, cobro: { proveedor: 'efectivo', sesion: r.id, recuperado: true, ...(efectivoModo !== 'serial' ? { prueba: true } : {}) } }); }
+  else if (r.estado === 'cancelada' && r.devolver) {
+    const dev = { id: p.ref.split('-').pop(), ts: Date.now(), monto: r.devolver, sesion: r.id, pedido: p.pedido.total, recuperado: true, ...(efectivoModo !== 'serial' ? { prueba: true } : {}) };
+    const ds = leer(KEY + ':devoluciones', []); ds.push(dev); guardar(KEY + ':devoluciones', ds.slice(-500)); imprimirDevolucion(dev);
+  }
+}
 
 let pin = '', fallos = 0, revisando = false;
 $('#pinDots').innerHTML = '<i></i>'.repeat(Math.max(4, PIN.length));
@@ -868,7 +1035,8 @@ function entregar(pedido) {
   pedido.turno = siguienteTurno();
   guardarPedido(pedido);
   $('#turnoNum').textContent = dos(pedido.turno);
-  $('#turnoAviso').textContent = pedido.estado === 'pagado' ? (pedido.cobro && pedido.cobro.prueba ? 'Prueba · no se cobró' : 'Pagado · toma tu ticket') : 'Paga en barra con tu ticket';
+  const cambio = pedido.efectivo && pedido.efectivo.cambio;
+  $('#turnoAviso').textContent = pedido.estado !== 'pagado' ? 'Paga en barra con tu ticket' : cambio ? `Recoge tu cambio de ${dinero(cambio)} en barra` : pedido.cobro && pedido.cobro.prueba ? 'Prueba · no se cobró' : 'Pagado · toma tu ticket';
   $('#turnoTexto').textContent = pedido.donde === 'aqui' ? 'siéntate, te lo llevamos cuando esté listo' : 'te llamamos por tu número cuando esté listo';
   ir('turno'); imprimir(pedido); cuentaAtras();
 }
@@ -882,9 +1050,9 @@ function imprimir(p) {
       <div class="c">TU NÚMERO</div><div class="c big">${dos(p.turno)}</div>
       <div class="c">${p.donde === 'aqui' ? 'PARA COMER AQUÍ' : 'PARA LLEVAR'}</div><br>
       <table>${filas}</table><hr><table><tr><td><b>TOTAL</b></td><td><b>${dinero(p.total)}</b></td></tr></table>
-      <div class="c"><br>${p.estado !== 'pagado' ? '*** PAGA EN BARRA ***' : p.cobro && p.cobro.prueba ? '*** PRUEBA · NO SE COBRÓ ***' : 'PAGADO CON TARJETA'}${p.cobro && p.cobro.orden ? '<br><small>Mercado Pago · ' + esc(String(p.cobro.pago || p.cobro.orden).slice(-10)) + '</small>' : ''}<br><br>${esc(C.marca.lema || '')}<br><small>Kioskito · by NORTHPOINT Robotics</small></div></div>
+      <div class="c"><br>${p.estado !== 'pagado' ? '*** PAGA EN BARRA ***' : p.cobro && p.cobro.prueba ? '*** PRUEBA · NO SE COBRÓ ***' : p.pago === 'efectivo' ? 'PAGADO EN EFECTIVO' : 'PAGADO CON TARJETA'}${p.efectivo ? `<br>RECIBIDO ${dinero(p.efectivo.recibido)}` + (p.efectivo.cambio ? `</div><div class="c big">CAMBIO ${dinero(p.efectivo.cambio)}</div><div class="c">RECÓGELO EN BARRA CON ESTE TICKET` : '') : ''}${p.cobro && p.cobro.orden ? '<br><small>Mercado Pago · ' + esc(String(p.cobro.pago || p.cobro.orden).slice(-10)) + '</small>' : ''}<br><br>${esc(C.marca.lema || '')}<br><small>Kioskito · by NORTHPOINT Robotics</small></div></div>
     <div><div class="c"><b>COCINA</b> · ${fecha}</div><div class="c big">${dos(p.turno)}</div>
-      <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? (p.cobro && p.cobro.prueba ? 'PRUEBA' : 'PAGADO') : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
+      <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? (p.cobro && p.cobro.prueba ? 'PRUEBA' : 'PAGADO') : 'POR COBRAR'}${p.efectivo && p.efectivo.cambio ? '<br><b>ENTREGAR CAMBIO ' + dinero(p.efectivo.cambio) + '</b>' : ''}</div><br><table>${cocina}</table></div>`;
   if (IMPRIMIR) setTimeout(() => window.print(), 300);
 }
 let reloj = null;
@@ -894,8 +1062,18 @@ function cuentaAtras() {
   pinta(); reloj = setInterval(() => { s--; pinta(); if (s <= 0) reiniciar(); }, 1000);
 }
 $('#otro').onclick = () => reiniciar();
+// al reiniciar con una compra en efectivo abierta: la cierra y, si había dinero, deja la devolución anotada e impresa
+function soltarEf() {
+  if (!efEnCurso()) { ef = null; return; }
+  const yo = ef; yo.fin = true; clearTimeout(yo.timer); localStorage.removeItem(KEY + ':efectivoPendiente');
+  if (yo.id) api('/efectivo/sesiones/' + encodeURIComponent(yo.id) + '/cancelar', { method: 'POST' }).then(r => {
+    if (r.estado === 'cancelada' && r.devolver) { const dev = { id: yo.ref.split('-').pop(), ts: Date.now(), monto: r.devolver, sesion: r.id, abandonado: true, ...(efectivoModo !== 'serial' ? { prueba: true } : {}) };
+      const ds = leer(KEY + ':devoluciones', []); ds.push(dev); guardar(KEY + ':devoluciones', ds.slice(-500)); imprimirDevolucion(dev); }
+  }).catch(() => {});
+  ef = null;
+}
 function reiniciar() {
-  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null; cerrando = false; pin = ''; if (cobro) clearTimeout(cobro.timer); cobro = null; masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
+  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null; cerrando = false; pin = ''; if (cobro) clearTimeout(cobro.timer); cobro = null; soltarEf(); masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
   catActiva = C.categorias[0] && C.categorias[0].id;
   $$('.modal').forEach(m => m.classList.remove('on')); $('#lista').scrollTop = 0; ir('portada');
 }
@@ -913,6 +1091,8 @@ document.addEventListener('pointerdown', tocar, true);
 setInterval(() => {
   const en = $$('.pant').find(p => p.classList.contains('on')).id;
   if (en === 'portada' || en === 'turno' || enCurso() || $('#alerta').classList.contains('on')) return;
+  // con dinero adentro no se pregunta "¿sigues ahí?": si en 3 min no mete más ni toca nada, se devuelve lo metido
+  if (efEnCurso() && ef.insertado > 0) { if (Date.now() - Math.max(ef.ultimo, ultimo) > 180000) cancelarEf('abandono'); return; }
   if (Date.now() - ultimo > 45000) {
     let s = 15; $('#alertaSeg').textContent = s; $('#alerta').classList.add('on');
     clearInterval(alertaT);
@@ -926,6 +1106,8 @@ setInterval(() => {
     }, 1000);
   }
 }, 2000);
+// gancho para las pruebas automáticas: adelanta el reloj de inactividad
+window.__kiosko = { envejecer(ms) { ultimo -= ms; if (ef) ef.ultimo -= ms; }, get alerta() { return $('#alerta').classList.contains('on'); } };
 $('#sigo').onclick = () => { clearInterval(alertaT); $('#alerta').classList.remove('on'); tocar(); };
 
 // Panel del dueño: mantener presionado el nombre en la portada 3 segundos

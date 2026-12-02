@@ -1,5 +1,5 @@
 // Kioskito · funciona sin internet. Primero intenta la red (para recibir cambios) y si no hay, usa lo guardado.
-const CACHE = 'kioskito-v12';
+const CACHE = 'kioskito-v13';
 const BASE = ['kiosko.html', 'panel.html', 'editor.html', 'manifest.json', 'icono.svg',
   'js/motor.js', 'js/menu-local.js', 'js/cliente.js', 'clientes/demo/config.js',
   'clientes/el-infierno/config.js', ...['agua','apatzingan','cafe','cebollitas','diabla','diablito','doraditas','frijoles','horchata','orden','paquete','quesadilla','queso-fundido','refresco','taco','taco-diablo'].map(n => `clientes/el-infierno/img/${n}.jpg`),

@@ -2,6 +2,8 @@
 
 El cliente elige "Tarjeta" y el monto aparece solo en la terminal. Paga acercando, insertando o deslizando la tarjeta, y el kiosco se entera por sí mismo de si el banco aprobó. Nadie del personal tiene que confirmar nada.
 
+Para billetes y monedas en el mismo kiosco, ver [EFECTIVO.md](EFECTIVO.md).
+
 ## Cómo funciona
 
 ```

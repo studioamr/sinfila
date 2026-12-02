@@ -3,7 +3,10 @@
 import fs from 'fs'; import { spawn } from 'child_process'; import path from 'path'; import { fileURLToPath } from 'url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = process.argv[2];
+// si ya hay otro servidor en el 4801, las pruebas mentirían: mejor parar
+if (await fetch('http://127.0.0.1:4801/api/salud').then(() => true, () => false)) { console.error('El puerto 4801 ya está ocupado por otro servidor del kiosco. Ciérralo y vuelve a correr.'); process.exit(1); }
 const srv = spawn(process.execPath, [path.join(RAIZ, 'cobro/servidor.js'), '--simular'], { env: { ...process.env, KIOSKITO_CARPETA: RAIZ, KIOSKITO_SIMULAR_SEGUNDOS: '0' }, stdio: 'ignore' });
+process.on('exit', () => { try { srv.kill(); } catch {} });
 const w = ms => new Promise(r => setTimeout(r, ms));
 await w(700);
 const t = await (await fetch('http://127.0.0.1:9334/json/new?about:blank', { method: 'PUT' })).json();
@@ -65,7 +68,7 @@ await ev("q('#termAtras').click()"); await w(300);
 prueba('otra forma de pago: primero cancela el cobro', /cancelando/i.test(await texto()), await texto());
 await w(3500);
 prueba('…y ya cancelado regresa a elegir pago', await pantalla() === 'pago');
-await ev("q('[data-pago=caja]').click()"); await w(300);
+await ev("q('#pagoBarra').click()"); await w(300);
 prueba('después puede pagar en barra', await pantalla() === 'turno');
 
 // 4. el kiosco se recarga a media compra y el cliente sí pagó → entrega el pedido
@@ -81,7 +84,7 @@ prueba('…y muestra el turno', await pantalla() === 'turno');
 
 // 5. "¿sigues ahí?" no interrumpe mientras paga en la terminal
 await ev("q('#otro').click()"); await ev(hastaPagar); await ev("q('[data-pago=tarjeta]').click()"); await w(1700);
-await ev("ultimo = Date.now() - 60000"); await w(2500);
+await ev("__kiosko.envejecer(60000)"); await w(2500);
 prueba('no salta "¿sigues ahí?" durante el cobro', !(await ev("q('#alerta').classList.contains('on')")));
 await simular('expired'); await w(2000);
 prueba('expirado: se acabó el tiempo', /se acabó el tiempo/.test(await texto()));
@@ -93,7 +96,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1500, de
 await send('Page.navigate', { url: 'http://127.0.0.1:4801/panel.html' }); await w(1200);
 await ev("const i=q('#pin'); i.value='1234'; i.dispatchEvent(new Event('input'))"); await w(400);
 prueba('panel: avisa los pedidos de prueba que no cuentan', /de prueba no cuenta/.test(await ev("q('#heroNota').textContent")), await ev("q('#heroNota').textContent"));
-prueba('panel: los marca como Prueba', await ev("qq('#ult .pill').some(p=>p.textContent==='Prueba')"));
+prueba('panel: los marca como Prueba', await ev("qq('#ult .pill').some(p=>p.textContent.startsWith('Prueba'))"));
 await foto('c4-panel');
 
 // 7. sin servidor: vuelve al PIN del personal

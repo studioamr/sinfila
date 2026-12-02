@@ -24,6 +24,8 @@ INSTALAR
 QUE DEJA LISTO EL INSTALADOR
 - El servidor de cobro: manda cada pago a la terminal Point Smart y avisa al
   kiosco cuando el banco lo aprueba. Si se cierra, se vuelve a abrir solo.
+- Si conectas el billetero y monedero (Arduino por USB) y pones su puerto COM
+  en config.json, el kiosco acepta efectivo (ver docs\EFECTIVO.md).
 - Chrome a pantalla completa con el kiosco, sin barras ni forma de salir.
 - Si alguien cierra Chrome, se vuelve a abrir solo en 3 segundos.
 - Abre solo cada vez que se prende el equipo.

@@ -2,5 +2,10 @@
   "accessToken": "PEGA-AQUI-TU-ACCESS-TOKEN-DE-MERCADO-PAGO",
   "terminalId": "PEGA-AQUI-EL-ID-DE-LA-TERMINAL",
   "expiracion": "PT3M",
-  "ticketEnTerminal": "no_ticket"
+  "ticketEnTerminal": "no_ticket",
+  "efectivo": {
+    "puerto": "",
+    "billetes": [20, 50, 100, 200, 500],
+    "monedas": [1, 2, 5, 10]
+  }
 }

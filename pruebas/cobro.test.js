@@ -41,7 +41,7 @@ const pon = (id, status, det) => { const o = ordenes.get(id); o.status = status;
 (async () => {
   await new Promise(r => mp.listen(4899, '127.0.0.1', r));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kioskito-cobro-'));
-  fs.copyFileSync(path.join(__dirname, '../cobro/servidor.js'), path.join(dir, 'servidor.js'));
+  for (const f of ['servidor.js', 'efectivo.js']) fs.copyFileSync(path.join(__dirname, '../cobro', f), path.join(dir, f));
   const arrancar = (envExtra, argv = []) => {
     const p = spawn(process.execPath, [path.join(dir, 'servidor.js'), ...argv], { env: { ...process.env, KIOSKITO_CARPETA: path.join(__dirname, '..'), ...envExtra }, stdio: ['ignore', 'pipe', 'pipe'] });
     p.salida = ''; p.stdout.on('data', d => p.salida += d); p.stderr.on('data', d => p.salida += d); return p;
