@@ -19,20 +19,27 @@ El kiosco **no da cambio**. Las máquinas que dan cambio cuestan de $25,000 a $6
   - un botón de **corte** para cuando se vacía la caja (se toca dos veces para confirmar).
 - **Queda registro** de cada pieza, pago, cancelación y corte en `cobro/cobros.log`.
 
-## Qué comprar
+## Qué comprar (cotizado en Mercado Libre el 2-dic-2026)
 
-Los precios son aproximados: confírmalos antes de comprar. Puedo cotizarlos en tu Chrome como hicimos con lo demás.
+| Pieza | Producto | Precio | Link |
+|---|---|---|---|
+| Billetero | **TOP TP74 Slim**, 12 V, "configurado para todos los billetes mexicanos, incluidos los nuevos de $100, $50 y $20". +50 vendidos, garantía de 1 mes | $2,899 | [ver](https://www.mercadolibre.com.mx/aceptador-de-billetes-top-tp74-slim/up/MLMU3131564842) |
+| Monedero | **TUOMO programable multimoneda** (tipo CH-926, 6 monedas), ya programado para $1, $2, $5 y $10. +1000 vendidos | $295 | [ver](https://www.mercadolibre.com.mx/monedero-electrico-tuomo-programable-multimoneda-para-arcades-con-6-ranuras-y-reconocimiento-de-monedas-de-1-2-5-y-10-pesos/p/MLM63669813) |
+| Arduino | **Nano V3 compatible**, CH340, USB tipo C, **pines soldados** | $94 | [ver](https://www.mercadolibre.com.mx/placa-nano-v3-compatible-arduino-ch340-tipo-c-pines-soldados/p/MLM2039725516) |
+| Relevadores | **Módulo de 2 relevadores** de 5 V | $60 | [ver](https://www.mercadolibre.com.mx/modulo-relevador-de-2-canales/p/MLM62377318) |
+| Fuente | **12 V, 3 A, 36 W** | $110 | [ver](https://www.mercadolibre.com.mx/fuente-conmutada-12v-3a-36w-para-cctv-lait-led-vertical/p/MLM58470515) |
+| Cables | **Jumpers hembra-hembra**, 40 piezas | $55 | [ver](https://www.mercadolibre.com.mx/cables-jumper-hembra-hembra-20cm-40pzas-para-arduino-dupont/p/MLM46797234) |
+| | | **$3,513** | |
 
-| Pieza | Qué pedir exactamente | Aprox. |
-|---|---|---|
-| Billetero | Aceptador de billetes **para pesos mexicanos (MXN)**, con **salida de pulsos** y entrada de *inhibit/enable*, a 12 V. Ejemplos: ICT serie Tao/A7/V7 configurado MXN. Usado en Mercado Libre sale más barato; pide que acepte los billetes nuevos. | $2,500–6,000 |
-| Monedero | Monedero multimoneda programable **CH-926** (aprende de 4 a 6 monedas), 12 V | $300–600 |
-| Arduino | Arduino **Nano** o Uno, con su cable USB | $150–250 |
-| Relevadores | Módulo de **2 relevadores** de 5 V | $50–90 |
-| Fuente | Fuente de **12 V, 3 A** | $150–250 |
-| Varios | Cables dupont, una cajita para el Arduino y **caja con llave** para el dinero | $100–300 |
+Los precios cambian: confírmalos al comprar. Además hace falta una caja con llave para el dinero, que puede hacer tu papá.
 
-**Total aproximado: $3,300–7,500**, la mayor parte en el billetero.
+**Antes de pagar el billetero, pregúntale al vendedor** (con el botón *Preguntar*):
+
+> ¿El TP74 tiene salida de pulsos y entrada de inhibit? ¿Se puede poner en 1 pulso por cada $10 con los dip switches? ¿Acepta los billetes de $200 y $500 nuevos?
+
+Si no tiene *inhibit*, sirve igual: se alimenta por el segundo relevador.
+
+**Al recibir el monedero**, conéctalo al Arduino, abre el Monitor serie, escribe `E` y mete una moneda de $5. Debe salir `M5`. Si sale otro número, cambia `VALOR_PULSO_MONEDA` en el programa.
 
 **Para tu papá (el pedestal):**
 - Deja el hueco del frente del billetero y la ranura del monedero a unos **100–110 cm** del piso, junto a la pantalla.

@@ -1,0 +1,22 @@
+Goyo, te paso todo lo de Kioskito (el kiosco de autopedido para restaurantes, de NORTHPOINT Robotics):
+
+Landing (la que van a ver los restaurantes):
+https://studioamr.github.io/sinfila/
+
+El kiosco funcionando (pruébalo en el cel o la compu, es pantalla vertical):
+- Gazpachos Boulevard: https://studioamr.github.io/sinfila/kiosko.html?cliente=gazpachos-boulevard
+- Taquería El Infierno: https://studioamr.github.io/sinfila/kiosko.html?cliente=el-infierno
+
+Panel del dueño (ventas, ticket antes/después, si se paga solo):
+https://studioamr.github.io/sinfila/panel.html
+
+Editor del menú (el restaurante cambia platillos, precios y fotos):
+https://studioamr.github.io/sinfila/editor.html
+
+Cómo funciona:
+- Renta mensual, instalación gratis, 7 días de prueba, contrato de 12 meses, el equipo sigue siendo nuestro.
+- Sube el ticket con combos y "¿algo más?", y le ahorra un cajero (~$8,000/mes).
+- Funciona sin internet, imprime ticket y turno.
+- Cobro con tarjeta automático con Mercado Pago Point Smart, y opción de efectivo con billetero/monedero.
+
+Meta: Modelo 1 armado y colocado el viernes 4 de diciembre. Te mando la lista de compras, el plano del pedestal y el QR que va en las cartas.
