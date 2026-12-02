@@ -1,0 +1,6 @@
+{
+  "accessToken": "PEGA-AQUI-TU-ACCESS-TOKEN-DE-MERCADO-PAGO",
+  "terminalId": "PEGA-AQUI-EL-ID-DE-LA-TERMINAL",
+  "expiracion": "PT3M",
+  "ticketEnTerminal": "no_ticket"
+}

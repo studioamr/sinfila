@@ -8,16 +8,22 @@ ANTES DE EMPEZAR
 2. En Windows, gira la pantalla a VERTICAL:
    Configuracion > Sistema > Pantalla > Orientacion > Vertical.
    Si el touch queda chueco: Panel de control > Configuracion de Tablet PC > Calibrar.
-3. Instala Google Chrome (google.com/chrome).
+3. Instala Google Chrome (google.com/chrome) y Node.js LTS (nodejs.org).
+   Node es para el cobro automatico con la terminal Point Smart (ver docs\COBRO-AUTOMATICO.md).
 4. Instala el driver de la impresora (viene en su CD o en la pagina del vendedor).
    En las preferencias de la impresora pon papel de 80 mm y corte automatico.
 
 INSTALAR
-5. Copia esta carpeta al mini PC (USB) y dale doble clic a INSTALAR.bat.
+5. Copia la carpeta COMPLETA del proyecto al mini PC (USB): el instalador necesita
+   la carpeta "cobro" que esta junto a esta. Dale doble clic a INSTALAR.bat.
    Acepta el permiso de administrador.
-6. Enter para usar la direccion que ya trae. Al final escribe "s" para abrir el kiosco.
+6. Si ya tienes la clave de Mercado Pago del restaurante, pegala cuando abra config.json
+   (si no, el kiosco funciona igual y el personal confirma con PIN).
+   Escribe el id del restaurante y Enter para usar la direccion que ya trae. Al final escribe "s" para abrir el kiosco.
 
 QUE DEJA LISTO EL INSTALADOR
+- El servidor de cobro: manda cada pago a la terminal Point Smart y avisa al
+  kiosco cuando el banco lo aprueba. Si se cierra, se vuelve a abrir solo.
 - Chrome a pantalla completa con el kiosco, sin barras ni forma de salir.
 - Si alguien cierra Chrome, se vuelve a abrir solo en 3 segundos.
 - Abre solo cada vez que se prende el equipo.

@@ -60,7 +60,7 @@ Revisé el kiosco, el motor de ventas, el panel del dueño, el editor de menú, 
 
 ## 6. Pendiente (no se pudo resolver en el código o conviene hacerlo con el kiosco en la mano)
 
-1. **Cobro con tarjeta integrado (Mercado Pago Point).** Hoy el personal confirma con PIN. Es lo más importante para quitar el riesgo de fraude del todo. Necesita la terminal física para probar.
+1. ~~**Cobro con tarjeta integrado (Mercado Pago Point).**~~ **Hecho el 2-dic-2026**, ver [COBRO-AUTOMATICO.md](COBRO-AUTOMATICO.md). Falta probarlo con la terminal física y la cuenta del restaurante.
 2. **Los pedidos viven en un solo equipo.** Para ver el panel desde el celular del dueño, o tener varios kioscos, hay que conectar una base en la nube (Supabase).
 3. **El PIN está escrito en el archivo del menú,** que es público. Con el PIN del dueño separado y el bloqueo, el riesgo baja, pero la solución completa es la nube del punto 2.
 4. **Inglés.** Útil en zonas turísticas de Morelia.

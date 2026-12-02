@@ -3,3 +3,7 @@ herramientas/
 .DS_Store
 MODELO-1-COMPRAS.md
 clientes/*/src/
+cobro/config.json
+cobro/copia/
+cobro/cobros.log
+cobro/estado.json

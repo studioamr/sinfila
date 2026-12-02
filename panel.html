@@ -157,8 +157,9 @@ $$('.ajustes input').forEach(i => i.oninput = () => {
 let dias = 7;
 $$('#rng [data-d]').forEach(b => b.onclick = () => { dias = +b.dataset.d; $$('#rng [data-d]').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
 
+const esPrueba = p => !!(p.cobro && p.cobro.prueba);
 function pintar() {
-  const ped = leer(KEY + ':pedidos', []), ab = leer(KEY + ':abandonos', []);
+  const todos = leer(KEY + ':pedidos', []), ped = todos.filter(p => !esPrueba(p)), ab = leer(KEY + ':abandonos', []);
   const m = M.metricas(ped, Object.assign({}, C, { ticketBase: aj.base }), dias);
   const desde = Date.now() - dias * 864e5, nAb = ab.filter(a => a.ts >= desde).length;
   $('#kTicket').textContent = dinero(m.ticket);
@@ -177,7 +178,8 @@ function pintar() {
     <div><span>Sueldo de caja que ya no pagas</span><b>+${dinero(aj.sueldo)}</b></div>
     <div><span>Renta de Kioskito</span><b>−${dinero(renta)}</b></div>
     <div class="t ${neto < 0 ? 'neg' : ''}"><span>Te queda al mes</span><b>${neto >= 0 ? '+' : ''}${dinero(neto)}</b></div>`;
-  $('#heroNota').textContent = m.pedidos ? `Basado en ${m.pedidos} pedidos de ${m.diasActivos} día${m.diasActivos === 1 ? '' : 's'} con ventas.` : 'Todavía no hay pedidos en este periodo.';
+  const nPrueba = todos.filter(p => esPrueba(p) && p.ts >= Date.now() - dias * 864e5).length;
+  $('#heroNota').textContent = (m.pedidos ? `Basado en ${m.pedidos} pedidos de ${m.diasActivos} día${m.diasActivos === 1 ? '' : 's'} con ventas.` : 'Todavía no hay pedidos en este periodo.') + (nPrueba ? ` ${nPrueba} pedido${nPrueba === 1 ? '' : 's'} de prueba no cuenta${nPrueba === 1 ? '' : 'n'}.` : '');
 
   const cuenta = {};
   for (const p of ped.filter(p => p.ts >= desde)) for (const l of p.lineas) if (!l.regalo) cuenta[l.nombre] = (cuenta[l.nombre] || 0) + l.cant;
@@ -195,10 +197,11 @@ function pintar() {
   $('#kSugTxt').textContent = sugs.length ? `la acepta el ${Math.round(sugs[0].tasa * 100)}% de quienes la ven` : '';
   $('#top').innerHTML = top.length ? `<table>${top.map(([n, c]) => `<tr><td>${esc(n)}<div class="barra"><i style="width:${c / max * 100}%"></i></div></td><td class="n">${c}</td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
 
-  const ult = ped.filter(p => p.ts >= desde).slice(-8).reverse();
+  const ult = todos.filter(p => p.ts >= desde).slice(-8).reverse();
+  const pill = p => p.estado !== 'pagado' ? ['c', 'Por cobrar'] : esPrueba(p) ? ['c', 'Prueba'] : p.cobro && p.cobro.orden ? ['', 'Tarjeta · auto'] : ['', 'Tarjeta'];
   $('#ult').innerHTML = ult.length ? `<table><tr><th>#</th><th>Hora</th><th>Pago</th><th class="n">Extra</th><th class="n">Total</th></tr>${ult.map(p => `<tr>
     <td>${String(p.turno).padStart(2, '0')}</td><td>${new Date(p.ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</td>
-    <td><span class="pill ${p.estado === 'pagado' ? '' : 'c'}">${p.estado === 'pagado' ? 'Tarjeta' : 'Por cobrar'}</span></td>
+    <td><span class="pill ${pill(p)[0]}">${pill(p)[1]}</span></td>
     <td class="n">${p.extra ? '+' + dinero(p.extra) : ''}</td><td class="n"><b>${dinero(p.total)}</b></td></tr>`).join('')}</table>` : '<div class="vacio">Sin pedidos todavía</div>';
 
   $('#imp').textContent = localStorage.getItem('kioskito:imprimir') === 'no' ? 'Impresora: apagada' : 'Impresora: encendida';
@@ -206,8 +209,9 @@ function pintar() {
 $('#imp').onclick = () => { localStorage.setItem('kioskito:imprimir', localStorage.getItem('kioskito:imprimir') === 'no' ? 'si' : 'no'); pintar(); };
 $('#csv').onclick = () => {
   const ped = leer(KEY + ':pedidos', []);
-  const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'productos']].concat(ped.map(p => [
+  const filas = [['fecha', 'turno', 'donde', 'pago', 'estado', 'total', 'venta_extra', 'segundos', 'cobro', 'orden_mercado_pago', 'pago_mercado_pago', 'productos']].concat(ped.map(p => [
     new Date(p.ts).toISOString(), p.turno, p.donde, p.pago, p.estado, p.total, p.extra, p.segundos,
+    !p.cobro ? (p.estado === 'pagado' ? 'pin' : '') : p.cobro.prueba ? 'prueba' : p.cobro.manual ? 'pin' : 'automatico', p.cobro && p.cobro.orden || '', p.cobro && p.cobro.pago || '',
     p.lineas.map(l => `${l.cant}x ${l.nombre}${l.variante ? ' (' + l.variante + ')' : ''}${l.extras.length ? ' +' + l.extras.join('+') : ''}${l.componentes ? ' [' + l.componentes.join(', ') + ']' : ''}${l.regalo ? ' REGALO' : ''}`).join(' | ')]));
   const csv = filas.map(f => f.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));

@@ -2,7 +2,6 @@
 # Deja este equipo como kiosco: Chrome a pantalla completa al prender, imprime sin preguntar,
 # no se apaga la pantalla y si alguien cierra el navegador se vuelve a abrir solo.
 $ErrorActionPreference = 'Stop'
-$URL_DEFAULT = 'https://studioamr.github.io/sinfila/kiosko.html'
 
 function Paso($t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Yellow }
 function Ok($t)   { Write-Host "   OK  $t" -ForegroundColor Green }
@@ -18,7 +17,35 @@ Write-Host ''
 Write-Host '  KIOSKITO' -ForegroundColor White
 Write-Host '  Instalador del modo kiosco' -ForegroundColor Gray
 
+Paso 'Cobro automatico (Mercado Pago Point)'
+$dir = "$env:LOCALAPPDATA\Kioskito"
+New-Item -ItemType Directory -Force -Path "$dir\cobro" | Out-Null
+$node = (Get-Command node -ErrorAction SilentlyContinue).Source
+$fuente = @("$PSScriptRoot\..\cobro", "$PSScriptRoot\cobro") | Where-Object { Test-Path "$_\servidor.js" } | Select-Object -First 1
+$conCobro = $false
+if (-not $node) {
+  Ojo 'No encontre Node.js. Sin el, el personal confirma cada pago con PIN.'
+  Write-Host '      Para cobrar en automatico: instala Node.js LTS desde nodejs.org y vuelve a correr este instalador.' -ForegroundColor Gray
+} elseif (-not $fuente) {
+  Ojo 'No encontre la carpeta cobro junto al instalador. Copia la carpeta completa del proyecto.'
+} else {
+  Copy-Item "$fuente\servidor.js" "$dir\cobro\servidor.js" -Force
+  if (-not (Test-Path "$dir\cobro\config.json")) { Copy-Item "$fuente\config.ejemplo.json" "$dir\cobro\config.json" }
+  $conCobro = $true
+  Ok "Servidor de cobro en $dir\cobro (Node: $node)"
+  $c = Get-Content "$dir\cobro\config.json" -Raw
+  if ($c -match 'PEGA-AQUI') {
+    Ojo 'Falta pegar la clave de Mercado Pago y el id de la terminal (ver COBRO-AUTOMATICO.md).'
+    Write-Host '      Mientras tanto el kiosco funciona igual: el personal confirma con PIN.' -ForegroundColor Gray
+    $r = Read-Host '   Abrir config.json para pegarlos ahora? (s/n)'
+    if ($r -match '^[sS]') { Start-Process notepad.exe "$dir\cobro\config.json" -Wait }
+  } else { Ok 'config.json ya tiene clave y terminal' }
+}
+
 Paso 'Direccion del kiosco'
+$restaurante = Read-Host '   Id del restaurante (Enter = gazpachos-boulevard)'
+if ([string]::IsNullOrWhiteSpace($restaurante)) { $restaurante = 'gazpachos-boulevard' }
+$URL_DEFAULT = if ($conCobro) { "http://127.0.0.1:4801/kiosko.html?cliente=$restaurante" } else { "https://studioamr.github.io/sinfila/kiosko.html?cliente=$restaurante" }
 $url = Read-Host "   Enter para usar $URL_DEFAULT (o pega otra)"
 if ([string]::IsNullOrWhiteSpace($url)) { $url = $URL_DEFAULT }
 Ok $url
@@ -35,18 +62,40 @@ if (-not $chrome) {
 Ok $chrome
 
 Paso 'Creando el arranque del kiosco'
-$dir = "$env:LOCALAPPDATA\Kioskito"
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Remove-Item "$dir\PAUSA" -ErrorAction SilentlyContinue
 # perfil propio de Chrome: ahi viven el menu editado y los pedidos de este kiosco
 $flags = @('--kiosk', '--kiosk-printing', "--user-data-dir=`"$dir\perfil`"", '--no-first-run',
   '--noerrdialogs', '--disable-session-crashed-bubble', '--disable-infobars', '--disable-translate',
   '--disable-features=Translate,TouchpadOverscrollHistoryNavigation', '--overscroll-history-navigation=0',
   '--disable-pinch', '--password-store=basic', '--check-for-update-interval=31536000') -join ' '
+$arranqueCobro = ''
+if ($conCobro) {
+  $batCobro = @"
+@echo off
+rem Kioskito: servidor de cobro. Si se cierra se vuelve a abrir. Registro en cobro\servidor.log
+cd /d "$dir\cobro"
+:otra
+if exist "$dir\PAUSA" exit /b
+"$node" servidor.js >> "$dir\cobro\servidor.log" 2>&1
+timeout /t 3 /nobreak >nul
+goto otra
+"@
+  Set-Content -Path "$dir\kioskito-cobro.bat" -Value $batCobro -Encoding ASCII
+  # arranca el servidor y espera a que responda (hasta 20 s) antes de abrir Chrome
+  $arranqueCobro = @"
+start "" /b cmd /c "$dir\kioskito-cobro.bat"
+set n=0
+:espera
+curl -s -o nul http://127.0.0.1:4801/api/salud && goto otra
+set /a n+=1
+if %n% lss 20 (timeout /t 1 /nobreak >nul & goto espera)
+"@
+}
 $bat = @"
 @echo off
 rem Kioskito: abre el kiosco y lo vuelve a abrir si se cierra. Para detenerlo: SALIR-DEL-KIOSCO.bat
 if /i "%~1"=="arranque" del "$dir\PAUSA" >nul 2>&1
+$arranqueCobro
 :otra
 if exist "$dir\PAUSA" exit /b
 start "" /wait "$chrome" $flags "$url"

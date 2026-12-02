@@ -259,6 +259,18 @@ svg{display:block}
 .tam button.on .mono.gratis{color:var(--resalta)}
 .ln-p .comp{font-family:var(--mono);font-size:2.1cqw;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;line-height:1.5}
 .personal.bloq .tecl{opacity:.35;pointer-events:none}
+/* cobro automático en la terminal */
+.term-acc[hidden],.ver-personal[hidden],.prueba[hidden]{display:none}
+.term .i-mal{display:none}
+.term.mal{background:var(--acento2)}.term.mal::after{display:none}.term.mal .i-onda{display:none}.term.mal .i-mal{display:block}
+.term.quieto::after{animation:none;opacity:0}
+.estado-cobro{font-size:2.6cqw;font-weight:600;color:var(--tinta);letter-spacing:.06em;min-height:3.4cqw}
+.term-acc{display:flex;flex-direction:column;gap:2cqw;width:72cqw;margin-top:1cqw}
+.btn-sec{height:12cqw;border:.4cqw solid var(--tinta);font-family:var(--display);font-stretch:62%;font-weight:900;font-size:6cqw;text-transform:uppercase;color:var(--tinta)}
+.btn-sec:first-child{background:var(--tinta);color:var(--crema)}
+.prueba{margin-bottom:2.4cqw;background:var(--resalta);color:var(--tinta);font-size:2.4cqw;font-weight:700;letter-spacing:.06em;padding:1.6cqw 3cqw}
+.ver-personal{opacity:.55;text-decoration:underline;text-underline-offset:.8cqw}
+#terminal.auto .personal{display:none}#terminal.auto.con-personal .personal{display:flex}
 .personal .aviso-pin{font-family:var(--mono);font-size:2.2cqw;color:var(--acento2);text-transform:uppercase;letter-spacing:.05em;min-height:3cqw}
 
 /* ventanas */
@@ -392,11 +404,15 @@ svg{display:block}
 
   <!-- TERMINAL -->
   <section class="pant" id="terminal">
-    <div class="top"><span class="mono" data-marca="linea"></span><button class="lnk" data-ir="pago"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Otra forma de pago</button></div>
+    <div class="top"><span class="mono" data-marca="linea"></span><button class="lnk" id="termAtras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Otra forma de pago</button></div>
     <div class="centro">
-      <div class="term"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6M11.5 7a8 8 0 0 1 0 10M15 5a11 11 0 0 1 0 14"/></svg></div>
+      <div class="prueba mono" id="termPrueba" hidden>Modo prueba · no se cobra</div>
+      <div class="term" id="termIco"><svg class="i-onda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 9a5 5 0 0 1 0 6M11.5 7a8 8 0 0 1 0 10M15 5a11 11 0 0 1 0 14"/></svg><svg class="i-mal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div>
       <div class="monto dsp num" id="termMonto">$0</div>
-      <p class="serif it">acerca o inserta tu tarjeta en la terminal de al lado</p>
+      <p class="serif it" id="termTexto">acerca o inserta tu tarjeta en la terminal de al lado</p>
+      <div class="estado-cobro mono" id="termEstado"></div>
+      <div class="term-acc" id="termAcc" hidden><button class="btn-sec" id="termOtra">Intentar otra vez</button><button class="btn-sec" id="termBarra">Pagar en barra</button></div>
+      <button class="lnk mono ver-personal" id="verPersonal" hidden>Personal</button>
       <div class="personal" id="personal"><span class="mono">Personal · confirma el cobro</span><div class="pin" id="pinDots"></div><div class="tecl" id="tecl"></div><div class="aviso-pin" id="avisoPin"></div></div>
     </div>
   </section>
@@ -651,9 +667,154 @@ $('#ofPagar').onclick = () => ir('pago');
 $$('[data-pago]').forEach(b => b.onclick = () => {
   pago = b.dataset.pago;
   if (pago === 'caja') return cerrar('por cobrar');
-  pin = ''; pintarPin(); $('#termMonto').textContent = dinero(carrito.subtotal()); ir('terminal');
+  pin = ''; pintarPin(); $('#termMonto').textContent = dinero(carrito.subtotal());
+  $('#terminal').classList.remove('con-personal');
+  if (cobroModo) { $('#terminal').classList.add('auto'); ir('terminal'); return iniciarCobro(); }
+  // sin servidor de cobro: el personal confirma con PIN que la terminal aprobó
+  $('#terminal').classList.remove('auto'); pintarCobro('manual'); ir('terminal');
 });
-// Piloto: el personal confirma que la terminal aprobó. Siguiente paso: webhook de Mercado Pago Point.
+
+// ---------- COBRO AUTOMÁTICO
+// El servidor del kiosco (cobro/servidor.js, en el mismo mini PC) manda el cobro a la terminal
+// Mercado Pago Point y nos dice si el banco lo aprobó. Si no está corriendo, se usa el PIN del personal.
+// Solo se busca cuando el kiosco se abre desde ese servidor (http://127.0.0.1:4801), o si se indica con ?cobro=<url>.
+// Así la demo pública no intenta hablar con equipos de la red de quien la visita.
+const esLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '4801';
+const COBRO_API = params.get('cobro') || localStorage.getItem('kioskito:cobro') || (esLocal ? '/api' : 'no');
+let cobroModo = null, cobro = null; // cobroModo: null = sin servidor · 'mercadopago' · 'prueba-mp' · 'simulado'
+async function api(ruta, opc = {}, ms = 8000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(COBRO_API + ruta, { ...opc, signal: ctl.signal, headers: opc.body ? { 'content-type': 'application/json' } : {} });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(d.mensaje || r.status), { codigo: d.error, http: r.status });
+    return d;
+  } finally { clearTimeout(t); }
+}
+async function revisarCobro() {
+  if (COBRO_API === 'no' || C.cobroAutomatico === false) return (cobroModo = null);
+  try { const s = await api('/salud', {}, 1500); cobroModo = s.ok ? s.modo : null; } catch { cobroModo = null; }
+  return cobroModo;
+}
+const TEXTO_RECHAZO = {
+  rejected_by_issuer: 'Tu banco no autorizó el pago', insufficient_amount: 'Fondos insuficientes', card_disabled: 'Tu tarjeta está desactivada',
+  high_risk: 'El banco no autorizó el pago', max_attempts_exceeded: 'Demasiados intentos con esta tarjeta', amount_limit_exceeded: 'El monto supera el límite de tu tarjeta',
+  bad_filled_card_data: 'No se pudo leer la tarjeta', required_call_for_authorize: 'Tu banco pide que le llames para autorizar', canceled_on_terminal: 'Se canceló en la terminal',
+};
+function pintarCobro(fase, extra = {}) {
+  const T = { // texto grande · línea de estado
+    manual: ['acerca o inserta tu tarjeta en la terminal de al lado', ''],
+    enviando: ['un momento, estamos preparando la terminal', 'Enviando el cobro a la terminal'],
+    enviado: ['un momento, estamos preparando la terminal', 'Enviando el cobro a la terminal'],
+    en_terminal: ['acerca, inserta o desliza tu tarjeta en la terminal de al lado', 'Esperando tu tarjeta'],
+    reconectando: ['acerca, inserta o desliza tu tarjeta en la terminal de al lado', 'Reconectando con la terminal…'],
+    cancelando: ['cancelando el cobro', 'Si ya pagaste, espera un momento'],
+    aprobado: ['¡listo! pago aprobado', 'Imprimiendo tu ticket'],
+    rechazado: [(extra.texto || 'no se pudo cobrar').replace(/^./, c => c.toLowerCase()), 'No se hizo ningún cargo'],
+    expirado: ['se acabó el tiempo para pagar', 'No se hizo ningún cargo'],
+    cancelado: [(extra.texto || 'se canceló el cobro').replace(/^./, c => c.toLowerCase()), 'No se hizo ningún cargo'],
+    ocupada: ['la terminal tiene otro cobro abierto', 'Personal: cancélalo en la terminal'],
+    error: ['no pudimos conectar con la terminal', 'Intenta otra vez o paga en barra'],
+    sinconexion: ['perdimos la conexión con la terminal', 'Si ya pagaste, avisa al personal'],
+  }[fase];
+  const mal = ['rechazado', 'expirado', 'cancelado', 'ocupada', 'error', 'sinconexion'].includes(fase);
+  $('#termTexto').textContent = T[0];
+  $('#termEstado').textContent = T[1] + (fase === 'en_terminal' && extra.restan != null ? ` · ${Math.floor(extra.restan / 60)}:${dos(extra.restan % 60)}` : '');
+  $('#termIco').classList.toggle('mal', mal);
+  $('#termIco').classList.toggle('quieto', ['aprobado', 'cancelando'].includes(fase));
+  $('#termAcc').hidden = !mal || fase === 'sinconexion';
+  $('#verPersonal').hidden = fase === 'manual' || !['en_terminal', 'reconectando', 'sinconexion', 'ocupada', 'error'].includes(fase);
+  $('#termPrueba').hidden = fase === 'manual' || !cobroModo || cobroModo === 'mercadopago';
+  $('#termAtras').disabled = fase === 'aprobado';
+  if (fase === 'sinconexion') $('#terminal').classList.add('con-personal');
+}
+const enCurso = () => cobro && !cobro.fin;
+async function iniciarCobro() {
+  const monto = carrito.subtotal();
+  const ref = (C.id.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30) || 'kiosco') + '-' + Date.now().toString(36);
+  const yo = cobro = { ref, monto, t0: Date.now(), red: 0 };
+  pintarCobro('enviando'); tocar();
+  // por si el kiosco se reinicia a media compra: al volver, revisa si se cobró y entrega el pedido
+  guardar(KEY + ':cobroPendiente', { ref, ts: Date.now(), pedido: armarPedido('pagado', { id: ref.split('-').pop() }) });
+  try {
+    const r = await api('/cobros', { method: 'POST', body: JSON.stringify({ monto, referencia: ref, descripcion: C.nombre }) }, 15000);
+    if (cobro !== yo) return;
+    yo.id = r.id; guardar(KEY + ':cobroPendiente', { ...leer(KEY + ':cobroPendiente', {}), id: r.id });
+    if (yo.cancelar) return cancelarCobro(yo.cancelar);
+    seguir(r);
+  } catch (e) {
+    if (cobro !== yo) return;
+    yo.fin = true; localStorage.removeItem(KEY + ':cobroPendiente');
+    pintarCobro(e.codigo === 'terminal_ocupada' ? 'ocupada' : 'error');
+  }
+}
+function seguir(r) {
+  if (!cobro || cobro.id !== r.id || cobro.fin) return;
+  cobro.estado = r.estado; clearTimeout(cobro.timer);
+  if (r.estado === 'aprobado') return aprobado(r);
+  if (['rechazado', 'expirado', 'cancelado', 'devuelto'].includes(r.estado)) return terminado(r);
+  const restan = Math.max(0, 180 - Math.round((Date.now() - cobro.t0) / 1000));
+  pintarCobro(cobro.cancelar ? 'cancelando' : r.estado === 'enviado' ? 'enviado' : r.estado === 'cancelando' ? 'cancelando' : 'en_terminal', { restan });
+  tocar(); // el cliente está en la terminal, no frente a la pantalla: que no salte "¿sigues ahí?"
+  cobro.timer = setTimeout(sondear, cobro.red ? 3000 : 1500);
+}
+async function sondear() {
+  if (!enCurso() || !cobro.id) return;
+  const yo = cobro;
+  try { const r = await api('/cobros/' + encodeURIComponent(yo.id), {}, 6000); if (cobro !== yo) return; yo.red = 0; seguir(r); }
+  catch {
+    if (cobro !== yo || yo.fin) return;
+    yo.red++;
+    pintarCobro(yo.red >= 10 ? 'sinconexion' : 'reconectando'); tocar();
+    yo.timer = setTimeout(sondear, 3000); // sigue intentando: si el pago entra, el pedido se entrega solo
+  }
+}
+function aprobado(r) {
+  const yo = cobro; yo.fin = true; clearTimeout(yo.timer);
+  localStorage.removeItem(KEY + ':cobroPendiente');
+  pintarCobro('aprobado');
+  const info = { proveedor: 'mercadopago', orden: r.id, pago: r.pago, ...(cobroModo !== 'mercadopago' ? { prueba: true } : {}) };
+  if (r.monto != null && Math.abs(r.monto - yo.monto) > 0.009) info.montoCobrado = r.monto; // nunca debería pasar; queda anotado
+  setTimeout(() => cerrar('pagado', { id: yo.ref.split('-').pop(), cobro: info }), 700);
+}
+function terminado(r) {
+  const yo = cobro; yo.fin = true; clearTimeout(yo.timer);
+  localStorage.removeItem(KEY + ':cobroPendiente');
+  if (yo.despues === 'pago' && r.estado === 'cancelado') { cobro = null; return ir('pago'); }
+  pintarCobro(r.estado === 'devuelto' ? 'cancelado' : r.estado, { texto: TEXTO_RECHAZO[r.detalle] });
+}
+// cancela el cobro abierto antes de salir de la pantalla de la terminal
+async function cancelarCobro(despues) {
+  if (!enCurso()) { cobro = null; return despues === 'pago' && ir('pago'); }
+  const yo = cobro; yo.despues = despues; yo.cancelar = despues || true;
+  pintarCobro('cancelando');
+  if (!yo.id) return; // el cobro aún no llega a la terminal: se cancela en cuanto responda
+  try { const r = await api('/cobros/' + encodeURIComponent(yo.id) + '/cancelar', { method: 'POST' }); if (cobro === yo) seguir(r); }
+  catch { if (cobro === yo && !yo.fin) { clearTimeout(yo.timer); yo.timer = setTimeout(sondear, 2000); } }
+}
+$('#termAtras').onclick = () => enCurso() ? cancelarCobro('pago') : (cobro = null, ir('pago'));
+$('#termOtra').onclick = () => { $('#terminal').classList.remove('con-personal'); iniciarCobro(); };
+$('#termBarra').onclick = () => { cobro = null; pago = 'caja'; cerrar('por cobrar'); };
+$('#verPersonal').onclick = () => $('#terminal').classList.toggle('con-personal');
+// si el kiosco se apagó o se recargó con un cobro en la terminal, revisa cómo terminó
+async function recuperarCobro() {
+  const p = leer(KEY + ':cobroPendiente', null);
+  if (!p || !p.id || Date.now() - p.ts > 30 * 60000) return localStorage.removeItem(KEY + ':cobroPendiente');
+  if (!(await revisarCobro())) return; // sin servidor no se puede saber; se queda guardado para el próximo arranque
+  for (let i = 0; i < 150; i++) { // hasta ~4 min: lo que dura el cobro en la terminal
+    let r; try { r = await api('/cobros/' + encodeURIComponent(p.id)); } catch { await new Promise(ok => setTimeout(ok, 2000)); continue; }
+    if (r.estado === 'aprobado') {
+      localStorage.removeItem(KEY + ':cobroPendiente');
+      const pedido = { ...p.pedido, ts: Date.now(), cobro: { proveedor: 'mercadopago', orden: r.id, pago: r.pago, recuperado: true, ...(cobroModo !== 'mercadopago' ? { prueba: true } : {}) } };
+      if (!cerrando) { cerrando = true; entregar(pedido); }
+      return;
+    }
+    if (!['enviado', 'en_terminal', 'cancelando'].includes(r.estado)) return localStorage.removeItem(KEY + ':cobroPendiente');
+    await new Promise(ok => setTimeout(ok, 1600));
+  }
+}
+revisarCobro().then(recuperarCobro); setInterval(() => { if (!enCurso()) revisarCobro(); }, 30000);
+
 let pin = '', fallos = 0, revisando = false;
 $('#pinDots').innerHTML = '<i></i>'.repeat(Math.max(4, PIN.length));
 $('#tecl').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'←'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('');
@@ -664,7 +825,14 @@ $$('#tecl [data-k]').forEach(b => b.onclick = () => {
   pintarPin(); tocar();
   if (pin.length === PIN.length) { revisando = true; setTimeout(() => {
     revisando = false;
-    if (pin === PIN) { fallos = 0; $('#avisoPin').textContent = ''; return cerrar('pagado'); }
+    if (pin === PIN) {
+      fallos = 0; $('#avisoPin').textContent = '';
+      if (enCurso()) { // el personal confirma a mano: suelta el cobro automático (si ya se pagó, Mercado Pago no deja cancelarlo)
+        const yo = cobro; yo.fin = true; clearTimeout(yo.timer); localStorage.removeItem(KEY + ':cobroPendiente');
+        if (yo.id) api('/cobros/' + encodeURIComponent(yo.id) + '/cancelar', { method: 'POST' }).catch(() => {});
+      }
+      return cerrar('pagado', cobroModo ? { cobro: { manual: true } } : {});
+    }
     pin = ''; pintarPin(); fallos++;
     $('#pinDots').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260});
     if (fallos >= 3) { // bloqueo contra quien intente adivinar el PIN
@@ -682,20 +850,26 @@ function siguienteTurno() {
   t.n++; guardar(KEY + ':turno', t); return t.n;
 }
 let cerrando = false;
-function cerrar(estado) {
-  if (cerrando || !carrito.piezas()) return; // un doble toque no crea dos pedidos
-  cerrando = true;
-  const turno = siguienteTurno();
-  const pedido = {
-    id: Date.now().toString(36), ts: Date.now(), turno, donde, pago, estado,
+function armarPedido(estado, extra = {}) {
+  return {
+    id: Date.now().toString(36), ts: Date.now(), donde, pago, estado,
     total: carrito.subtotal(), extra: carrito.ventaExtra(),
     segundos: Math.round((Date.now() - inicio) / 1000),
     lineas: carrito.lineas.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, unit: l.unit, variante: l.variante, extras: l.extras.map(e => e.nombre), origen: l.origen, regalo: l.regalo, ...(l.componentes ? { componentes: l.componentes } : {}) })),
+    ...extra,
   };
+}
+function cerrar(estado, extra) {
+  if (cerrando || !carrito.piezas()) return; // un doble toque no crea dos pedidos
+  cerrando = true;
+  entregar(armarPedido(estado, extra));
+}
+function entregar(pedido) {
+  pedido.turno = siguienteTurno();
   guardarPedido(pedido);
-  $('#turnoNum').textContent = dos(turno);
-  $('#turnoAviso').textContent = estado === 'pagado' ? 'Pagado · toma tu ticket' : 'Paga en barra con tu ticket';
-  $('#turnoTexto').textContent = donde === 'aqui' ? 'siéntate, te lo llevamos cuando esté listo' : 'te llamamos por tu número cuando esté listo';
+  $('#turnoNum').textContent = dos(pedido.turno);
+  $('#turnoAviso').textContent = pedido.estado === 'pagado' ? (pedido.cobro && pedido.cobro.prueba ? 'Prueba · no se cobró' : 'Pagado · toma tu ticket') : 'Paga en barra con tu ticket';
+  $('#turnoTexto').textContent = pedido.donde === 'aqui' ? 'siéntate, te lo llevamos cuando esté listo' : 'te llamamos por tu número cuando esté listo';
   ir('turno'); imprimir(pedido); cuentaAtras();
 }
 function imprimir(p) {
@@ -708,9 +882,9 @@ function imprimir(p) {
       <div class="c">TU NÚMERO</div><div class="c big">${dos(p.turno)}</div>
       <div class="c">${p.donde === 'aqui' ? 'PARA COMER AQUÍ' : 'PARA LLEVAR'}</div><br>
       <table>${filas}</table><hr><table><tr><td><b>TOTAL</b></td><td><b>${dinero(p.total)}</b></td></tr></table>
-      <div class="c"><br>${p.estado === 'pagado' ? 'PAGADO CON TARJETA' : '*** PAGA EN BARRA ***'}<br><br>${esc(C.marca.lema || '')}<br><small>Kioskito · by NORTHPOINT Robotics</small></div></div>
+      <div class="c"><br>${p.estado !== 'pagado' ? '*** PAGA EN BARRA ***' : p.cobro && p.cobro.prueba ? '*** PRUEBA · NO SE COBRÓ ***' : 'PAGADO CON TARJETA'}${p.cobro && p.cobro.orden ? '<br><small>Mercado Pago · ' + esc(String(p.cobro.pago || p.cobro.orden).slice(-10)) + '</small>' : ''}<br><br>${esc(C.marca.lema || '')}<br><small>Kioskito · by NORTHPOINT Robotics</small></div></div>
     <div><div class="c"><b>COCINA</b> · ${fecha}</div><div class="c big">${dos(p.turno)}</div>
-      <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? 'PAGADO' : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
+      <div class="c">${p.donde === 'aqui' ? 'MESA' : 'LLEVAR'} · ${p.estado === 'pagado' ? (p.cobro && p.cobro.prueba ? 'PRUEBA' : 'PAGADO') : 'POR COBRAR'}</div><br><table>${cocina}</table></div>`;
   if (IMPRIMIR) setTimeout(() => window.print(), 300);
 }
 let reloj = null;
@@ -721,7 +895,7 @@ function cuentaAtras() {
 }
 $('#otro').onclick = () => reiniciar();
 function reiniciar() {
-  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null; cerrando = false; pin = ''; masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
+  clearInterval(reloj); clearInterval(alertaT); carrito = M.crearCarrito(C); vistos = new Set(); ofertas = []; pago = null; comboSug = null; cerrando = false; pin = ''; if (cobro) clearTimeout(cobro.timer); cobro = null; masPedidos = M.masPedidos(leer(KEY + ':pedidos', []), C);
   catActiva = C.categorias[0] && C.categorias[0].id;
   $$('.modal').forEach(m => m.classList.remove('on')); $('#lista').scrollTop = 0; ir('portada');
 }
@@ -738,7 +912,7 @@ function tocar() { ultimo = Date.now(); }
 document.addEventListener('pointerdown', tocar, true);
 setInterval(() => {
   const en = $$('.pant').find(p => p.classList.contains('on')).id;
-  if (en === 'portada' || en === 'turno' || $('#alerta').classList.contains('on')) return;
+  if (en === 'portada' || en === 'turno' || enCurso() || $('#alerta').classList.contains('on')) return;
   if (Date.now() - ultimo > 45000) {
     let s = 15; $('#alertaSeg').textContent = s; $('#alerta').classList.add('on');
     clearInterval(alertaT);
