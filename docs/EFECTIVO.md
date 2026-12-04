@@ -2,7 +2,7 @@
 
 El cliente elige **Efectivo · Aquí mismo** y mete billetes y monedas en el kiosco. La pantalla le va diciendo cuánto lleva y cuánto le falta. Al completar se imprime su ticket y su número. Si se pasó, el ticket dice **CAMBIO $X · recógelo en barra**, y la comanda de cocina dice **ENTREGAR CAMBIO $X**.
 
-El kiosco **no da cambio**. Las máquinas que dan cambio cuestan de $25,000 a $60,000 más. Con este arreglo se entrega en barra, con el ticket como comprobante. Si después se quiere dar cambio desde el kiosco, se agrega una tolva de monedas sin cambiar el resto.
+El kiosco **no da cambio**. Dar cambio exige un reciclador de billetes (un distribuidor chino lo anuncia en US$580–700, unos $10,500–12,700) más una tolva de monedas y otro protocolo de comunicación; calculo de $12,000 a $25,000 más, sin cotizar formalmente. Con este arreglo se entrega en barra, con el ticket como comprobante. Si después se quiere dar cambio desde el kiosco, se agrega una tolva de monedas sin cambiar el resto.
 
 ## Cómo se comporta
 
